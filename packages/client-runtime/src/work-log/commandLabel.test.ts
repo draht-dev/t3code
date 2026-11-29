@@ -7,6 +7,7 @@ describe("commandProgramName", () => {
     ["/bin/bash --rcfile /tmp/config -c 'git status'", "git"],
     ['bash -lc -- "printf ok"', "printf"],
     ['bash -euo pipefail -c "ls -la"', "ls"],
+    ["zsh -ofunctionargzero -c 'echo hi'", "echo"],
     ['bash +x +o history -c "ls -la"', "ls"],
     // fish runs `--` itself as the script; "printf ok" is a positional argument
     ['fish -c -- "printf ok"', "--"],
@@ -24,6 +25,7 @@ describe("commandProgramName", () => {
   it.each([
     ["sudo -u root pnpm test", "pnpm"],
     ["zsh script.sh -c 'git status'", "zsh"],
+    ["zsh -onoclobber run.sh", "zsh"],
     ["my-shell -c 'git status'", "my-shell"],
     ["$HOME/.bun/bin/bun test", "bun"],
   ])("preserves ordinary programs and actual shell launches: %s", (command, program) => {
@@ -88,6 +90,10 @@ describe("commandProgramName", () => {
     ["source ~/.nvm/nvm.sh && nvm use", "nvm"],
     ["unset DEBUG; node app.js", "node"],
     ["/bin/zsh -lc 'source ~/.nvm/nvm.sh && nvm use'", "nvm"],
+    ["sudo [ -f /etc/hosts ] && git status", "git"],
+    ["sudo -n [ -d /opt ] && pytest", "pytest"],
+    ["sudo [[ -f /etc/hosts ]] && git status", "git"],
+    ["true && git --version", "git"],
   ])("skips shell setup commands and uses the next useful program: %s", (command, program) => {
     expect(commandProgramName(command)).toBe(program);
   });
@@ -99,6 +105,10 @@ describe("commandProgramName", () => {
     ["timeout -s KILL 30 npm test", "npm"],
     ["timeout --signal=TERM -v 60 cargo test", "cargo"],
     ["gtimeout -fk5 -- 30 node app.js", "node"],
+    ['env -S"FOO=1 git status"', "git"],
+    ['env -vS "FOO=1 git status"', "git"],
+    ['env -S"FOO=1" git status', "git"],
+    ["env - git status", "git"],
   ])("unwraps process-launch wrappers: %s", (command, program) => {
     expect(commandProgramName(command)).toBe(program);
   });
@@ -117,6 +127,11 @@ describe("commandProgramName", () => {
     "$PY scripts/check.py",
     "& { Get-Process }",
     "coproc npm test",
+    "true || git --version",
+    "builtin true || git --version",
+    ": || git --version",
+    "builtin : || git --version",
+    "command : || git --version",
   ])("does not treat shell lookup and commandless wrapper forms as executions: %s", (command) => {
     expect(commandProgramName(command)).toBeNull();
   });
@@ -182,6 +197,7 @@ describe("commandDisplayText with shell option terminators", () => {
     ['bash -eo pipefail -c "printf ok"', "printf ok"],
     ['fish -c -- "printf ok"', 'fish -c -- "printf ok"'],
     ['bash -c -- "printf ok" arg0', 'bash -c -- "printf ok" arg0'],
+    ["ksh -onoclobber run.sh", "ksh -onoclobber run.sh"],
   ])("shows %j as %j", (input, expected) => {
     expect(commandDisplayText(input)).toBe(expected);
   });
