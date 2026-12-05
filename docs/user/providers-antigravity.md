@@ -23,6 +23,8 @@ Choose **Sign-in method** in the Antigravity instance settings:
 | **Gemini API key**             | API key (no browser required)                                           |
 | **Agent Platform / Vertex AI** | API key, or GCP project + location with Application Default Credentials |
 
+On a Linux server without a display, **Gemini Enterprise** sign-in shows the Google link in T3. After you sign in, your browser opens a `localhost` page that fails to load. Paste that page's URL into T3 to finish.
+
 API keys are stored outside `settings.json`, and ambient `GEMINI_API_KEY` / Google env vars do not override the instance's configured method.
 
 ## Models, planning, and goals

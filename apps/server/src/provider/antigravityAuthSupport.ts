@@ -5,7 +5,9 @@ import type { AntigravityAuthMethod, ProviderInstanceId } from "@t3tools/contrac
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@t3tools/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -58,6 +60,7 @@ const browserHelperSource =
   `"${ANTIGRAVITY_AUTH_BROWSER_MARKER}"+JSON.stringify(process.argv[1])+"\\n",` +
   `()=>process.exit(0))`;
 const browserPreflightUrl = "https://example.invalid/t3-antigravity-browser-preflight";
+const signInUrlFile = "authorization-url";
 
 const removedEnvironmentKeys = new Set([
   "GEMINI_API_KEY",
@@ -88,6 +91,8 @@ export interface AntigravityProfile {
   readonly tokenPath: string;
   readonly browserCommand: string;
   readonly caBundlePath?: string;
+  /** Holds T3's `xdg-open` for Gemini Enterprise sign-in on a Linux host without a display. */
+  readonly signInDirectory?: string;
 }
 
 export interface AntigravityAuthConfig {
@@ -204,9 +209,13 @@ function antigravityEnvironment(
   auth: AntigravityAuthConfig,
 ) {
   const environment: NodeJS.ProcessEnv = {};
+  const signInDirectory = profile.signInDirectory;
   for (const [key, value] of Object.entries(baseEnv)) {
     // Windows treats environment keys as case-insensitive. Remove aliases too.
-    if (!removedEnvironmentKeys.has(key.toUpperCase())) environment[key] = value;
+    if (removedEnvironmentKeys.has(key.toUpperCase())) continue;
+    // agy refuses Gemini Enterprise sign-in over SSH.
+    if (signInDirectory !== undefined && key.startsWith("SSH_")) continue;
+    environment[key] = value;
   }
   // Put the GCP pair in settings.json because GOOGLE_API_KEY takes precedence in the environment.
   const credential =
@@ -225,8 +234,13 @@ function antigravityEnvironment(
       : {}),
     // The 1.5 CLI ignores AGY_ACP_FORCE_FILE_STORAGE and keeps Google sign-ins in one OS keyring
     // entry for every profile, unless it believes it runs over SSH. Sign-in then uses `--login`.
-    ...(antigravityAuthUsesBrowser(auth.authMethod)
+    ...(auth.authMethod === "oauth-personal"
       ? { SSH_CONNECTION: baseEnv.SSH_CONNECTION || "127.0.0.1 0 127.0.0.1 0" }
+      : {}),
+    // agy runs Gemini Enterprise sign-in only when it sees a display, then opens the link with
+    // `xdg-open`, ignoring BROWSER. T3's `xdg-open` hands the link over.
+    ...(signInDirectory !== undefined
+      ? { DISPLAY: ":0", PATH: [signInDirectory, environment.PATH].filter(Boolean).join(":") }
       : {}),
     GEMINI_HOME: profile.geminiHome,
     AGY_ACP_FORCE_FILE_STORAGE: "1",
@@ -442,6 +456,44 @@ const copyAntigravityUserConfigFiles = Effect.fn("copyAntigravityUserConfigFiles
   },
 );
 
+function antigravityNeedsSignInHandoff(
+  platform: NodeJS.Platform,
+  baseEnv: NodeJS.ProcessEnv,
+  auth: AntigravityAuthConfig,
+) {
+  return (
+    platform === "linux" &&
+    auth.authMethod === "oauth-business" &&
+    !baseEnv.DISPLAY &&
+    !baseEnv.WAYLAND_DISPLAY
+  );
+}
+
+/** Delivers each link T3's `xdg-open` receives while this scope is open. */
+export const watchAntigravitySignInUrl = Effect.fn("watchAntigravitySignInUrl")(function* (
+  signInDirectory: string,
+  onAuthorizationUrl: (authorizationUrl: string) => Effect.Effect<void, AcpErrors.AcpError>,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const urlPath = path.join(signInDirectory, signInUrlFile);
+  yield* fs.remove(urlPath, { force: true }).pipe(Effect.ignore);
+  const deliver = fs.readFileString(urlPath).pipe(
+    Effect.flatMap((text) => parseAntigravityAuthorizationUrl(text.trim())),
+    Effect.flatMap((request) => onAuthorizationUrl(request.authorizationUrl)),
+    Effect.ignore,
+  );
+  const ready = yield* Deferred.make<void>();
+  yield* fs.watch(signInDirectory, { onReady: () => Deferred.doneUnsafe(ready, Exit.void) }).pipe(
+    Stream.filter((event) => path.basename(event.path) === signInUrlFile),
+    Stream.runForEach(() => deliver),
+    Effect.ensuring(Deferred.succeed(ready, undefined)),
+    Effect.ignore,
+    Effect.forkScoped,
+  );
+  yield* Deferred.await(ready);
+});
+
 export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(function* (input: {
   readonly profileDirectory: string;
   readonly baseEnv?: NodeJS.ProcessEnv;
@@ -492,6 +544,13 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
   const geminiHome = path.resolve(input.profileDirectory);
   const acpDirectory = path.join(geminiHome, "antigravity-acp");
   const caBundlePath = yield* resolveAntigravityCaBundle(platform, input.baseEnv ?? process.env);
+  const signInDirectory = antigravityNeedsSignInHandoff(
+    platform,
+    input.baseEnv ?? process.env,
+    auth,
+  )
+    ? path.join(geminiHome, "t3-sign-in")
+    : undefined;
   const profile: AntigravityProfile = {
     platform,
     geminiHome,
@@ -499,6 +558,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     tokenPath: path.join(acpDirectory, "acp_token.json"),
     browserCommand,
     ...(caBundlePath === undefined ? {} : { caBundlePath }),
+    ...(signInDirectory === undefined ? {} : { signInDirectory }),
   };
   const environment = antigravityEnvironment(profile, input.baseEnv ?? process.env, auth);
   yield* Effect.gen(function* () {
@@ -540,7 +600,11 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     ),
   );
 
-  for (const directory of [geminiHome, acpDirectory]) {
+  for (const directory of [
+    geminiHome,
+    acpDirectory,
+    ...(signInDirectory ? [signInDirectory] : []),
+  ]) {
     yield* fs
       .makeDirectory(directory, { recursive: true, mode: 0o700 })
       .pipe(
@@ -565,6 +629,23 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
         authSupportError("The Antigravity profile settings could not be written."),
       ),
     );
+  if (signInDirectory !== undefined) {
+    const target = quoteBrowserArgument(path.join(signInDirectory, signInUrlFile));
+    const staging = quoteBrowserArgument(path.join(signInDirectory, `${signInUrlFile}.tmp`));
+    const opener = path.join(signInDirectory, "xdg-open");
+    yield* fs
+      .writeFileString(
+        opener,
+        `#!/bin/sh\numask 077\nprintf '%s\\n' "$1" > ${staging} && mv -f ${staging} ${target}\n`,
+        { mode: 0o700 },
+      )
+      .pipe(
+        Effect.andThen(fs.chmod(opener, 0o700)),
+        Effect.mapError(() =>
+          authSupportError("The Antigravity sign-in helper could not be written."),
+        ),
+      );
+  }
   yield* linkAntigravityUserConfig({ profileDirectory: geminiHome, userHome, platform });
   if (platform === "win32") {
     yield* copyAntigravityUserConfigFiles({ profileDirectory: geminiHome, userHome });
@@ -617,7 +698,7 @@ export const parseAntigravityAuthorizationUrl = Effect.fn("parseAntigravityAutho
     const redirectUri = url.searchParams.get("redirect_uri");
     if (
       url.origin !== "https://accounts.google.com" ||
-      url.pathname !== (kind === "loopback" ? "/o/oauth2/v2/auth" : "/o/oauth2/auth") ||
+      (kind === "code" && url.pathname !== "/o/oauth2/auth") ||
       url.username !== "" ||
       url.password !== "" ||
       url.hash !== "" ||
@@ -631,7 +712,13 @@ export const parseAntigravityAuthorizationUrl = Effect.fn("parseAntigravityAutho
       /\s/.test(state) ||
       redirectUri === null ||
       (kind === "loopback"
-        ? !/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/$/.test(redirectUri)
+        ? !(
+            // Google account sign-in, then Gemini Enterprise sign-in.
+            (url.pathname === "/o/oauth2/v2/auth" &&
+              /^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/$/.test(redirectUri)) ||
+            (url.pathname === "/o/oauth2/auth" &&
+              /^http:\/\/localhost:[1-9][0-9]{0,4}\/auth\/callback$/.test(redirectUri))
+          )
         : redirectUri !== ANTIGRAVITY_CODE_REDIRECT_URI)
     ) {
       return yield* invalidUrl();

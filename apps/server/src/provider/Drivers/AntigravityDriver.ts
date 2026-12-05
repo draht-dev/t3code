@@ -54,6 +54,7 @@ import {
   buildAntigravityAcpSpawnInput,
   isAntigravitySignInRequiredError,
   prepareAntigravityProfile,
+  watchAntigravitySignInUrl,
   resolveAntigravityInstanceDirectories,
   type AntigravityAuthConfig,
 } from "../antigravityAuthSupport.ts";
@@ -346,9 +347,11 @@ export const AntigravityDriver: ProviderDriver<
     const prepareSpawn = Effect.fn("AntigravityDriver.prepareSpawn")(function* (
       cwd: string,
       baseEnv: NodeJS.ProcessEnv,
+      signIn = false,
     ): Effect.fn.Return<
       {
         readonly executable: AntigravityInstallation.AntigravityExecutable;
+        readonly signInDirectory: string | undefined;
         readonly spawn: AcpSessionRuntime.AcpSpawnInput;
       },
       AcpErrors.AcpError | ProviderSetupError,
@@ -393,11 +396,14 @@ export const AntigravityDriver: ProviderDriver<
             : cause,
         ),
       );
+      // Only sign-in sees the display stand-in; elsewhere a signed-out agy must fail, not wait.
+      const { signInDirectory, ...runtimeProfile } = profile;
       return {
         executable,
+        signInDirectory: signIn ? signInDirectory : undefined,
         spawn: buildAntigravityAcpSpawnInput({
           installation: executable,
-          profile,
+          profile: signIn ? profile : runtimeProfile,
           cwd,
           baseEnv,
           auth,
@@ -466,12 +472,19 @@ export const AntigravityDriver: ProviderDriver<
       // `buildAntigravityAcpSpawnInput` sets `extendEnv: false`, so thread variables only reach the
       // agent's shell through `baseEnv`.
       const { processEnvironment: threadEnvironment, ...runtimeInput } = input;
-      const { executable, spawn } = yield* prepareSpawn(
+      const { executable, signInDirectory, spawn } = yield* prepareSpawn(
         runtimeInput.cwd,
         threadEnvironment === undefined
           ? processEnvironment
           : { ...processEnvironment, ...threadEnvironment },
+        runtimeInput.onAuthorizationUrl !== undefined,
       );
+      if (runtimeInput.onAuthorizationUrl && signInDirectory !== undefined) {
+        yield* watchAntigravitySignInUrl(signInDirectory, runtimeInput.onAuthorizationUrl).pipe(
+          Effect.provideService(FileSystem.FileSystem, fileSystem),
+          Effect.provideService(Path.Path, path),
+        );
+      }
       const runtime = yield* makeAntigravityAcpRuntime({
         ...runtimeInput,
         authMethod: auth.authMethod,
@@ -561,12 +574,12 @@ export const AntigravityDriver: ProviderDriver<
       };
     });
 
-    // The agy CLI ignores T3's browser helper during ACP `authenticate`, so both Google sign-ins run
-    // its remote-friendly `--login`, which stores the sign-in where the ACP process reads it.
+    // The agy CLI ignores T3's browser helper during ACP `authenticate`, so Google sign-in runs its
+    // remote-friendly `--login`, which stores the sign-in where the ACP process reads it.
     const codeLogin = Effect.fn("AntigravityDriver.codeLogin")(function* (input: {
       readonly onAuthorizationUrl: (url: string) => Effect.Effect<void, AcpErrors.AcpError>;
     }) {
-      if (!antigravityAuthUsesBrowser(auth.authMethod)) return undefined;
+      if (auth.authMethod !== "oauth-personal") return undefined;
       const cwd = yield* fileSystem
         .makeTempDirectoryScoped({ prefix: "t3-antigravity-login-" })
         .pipe(

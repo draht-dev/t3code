@@ -1,6 +1,7 @@
 import * as Sink from "effect/Sink";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
+import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as TestClock from "effect/testing/TestClock";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -34,12 +35,18 @@ import {
   parseAntigravityAuthorizationUrl,
   prepareAntigravityProfile,
   resolveAntigravityInstanceDirectories,
+  watchAntigravitySignInUrl,
 } from "./antigravityAuthSupport.ts";
 
 const authorizationUrl =
   "https://accounts.google.com/o/oauth2/v2/auth?response_type=code" +
   "&client_id=test-client&redirect_uri=http%3A%2F%2F127.0.0.1%3A46353%2F" +
   "&state=test-opaque-state&code_challenge=test-challenge&code_challenge_method=S256";
+const enterpriseAuthorizationUrl =
+  "https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=test-client" +
+  "&code_challenge=test-challenge&code_challenge_method=S256&prompt=consent" +
+  "&redirect_uri=http%3A%2F%2Flocalhost%3A41929%2Fauth%2Fcallback&response_type=code" +
+  "&scope=openid&state=test-opaque-state";
 const authLine = `${ANTIGRAVITY_AUTH_STDOUT_PREFIX}${authorizationUrl}\n`;
 const encode = (text: string) => new TextEncoder().encode(text);
 const encodeUnknownJson = Schema.encodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
@@ -150,9 +157,8 @@ describe("Antigravity process environment", () => {
     expect(business.GEMINI_API_KEY).toBeUndefined();
     expect(business.GOOGLE_API_KEY).toBeUndefined();
 
-    // Both Google sign-ins use `--login`, which works without the keyring or a display.
-    for (const env of [geminiKey, vertexKey]) expect(env.SSH_CONNECTION).toBeUndefined();
-    expect(business.SSH_CONNECTION).toBe("127.0.0.1 0 127.0.0.1 0");
+    // Only the Google account method has the `--login` sign-in that works without the keyring.
+    for (const env of [geminiKey, vertexKey, business]) expect(env.SSH_CONNECTION).toBeUndefined();
     expect(
       spawnFor({ authMethod: "oauth-personal", apiKey: "", gcpProject: "", gcpLocation: "" })
         .SSH_CONNECTION,
@@ -179,6 +185,22 @@ describe("Antigravity process environment", () => {
 });
 
 describe("Antigravity authorization URL", () => {
+  it.effect("accepts Gemini Enterprise's localhost loopback sign-in", () =>
+    Effect.gen(function* () {
+      const request = yield* parseAntigravityAuthorizationUrl(enterpriseAuthorizationUrl);
+      expect(request.redirectUri).toBe("http://localhost:41929/auth/callback");
+      for (const invalidUrl of [
+        enterpriseAuthorizationUrl.replace("localhost", "127.0.0.1"),
+        enterpriseAuthorizationUrl.replace("%2Fauth%2Fcallback", "%2F"),
+        enterpriseAuthorizationUrl.replace("/o/oauth2/auth", "/o/oauth2/v2/auth"),
+        authorizationUrl.replace("/o/oauth2/v2/auth", "/o/oauth2/auth"),
+      ]) {
+        const result = yield* parseAntigravityAuthorizationUrl(invalidUrl).pipe(Effect.result);
+        expect(Result.isFailure(result)).toBe(true);
+      }
+    }),
+  );
+
   it.effect(
     "rejects other origins, ambiguous state, and non-loopback redirects without retaining them",
     () =>
@@ -526,6 +548,64 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       expect(directoryEnv?.SSL_CERT_DIR).toBe("/custom/certs");
       expect(directoryEnv?.SSL_CERT_FILE).toBeUndefined();
     }),
+  );
+
+  it.effect.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
+    "hands Gemini Enterprise's link from xdg-open to T3 on a Linux host without a display",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const directory = yield* fs.makeTempDirectoryScoped();
+        const auth: AntigravityAuthConfig = {
+          authMethod: "oauth-business",
+          apiKey: "",
+          gcpProject: "proj",
+          gcpLocation: "global",
+        };
+        const baseEnv = { PATH: "/usr/bin:/bin", SSH_CONNECTION: "10.0.0.1 22 10.0.0.2 22" };
+        const prepare = (env: NodeJS.ProcessEnv) =>
+          prepareAntigravityProfile({
+            profileDirectory: path.join(directory, "profile"),
+            userHome: path.join(directory, "home"),
+            runtimeExecutablePath: process.execPath,
+            platform: "linux",
+            baseEnv: env,
+            auth,
+          });
+        const profile = yield* prepare(baseEnv);
+        const env =
+          buildAntigravityAcpSpawnInput({
+            installation: { executablePath: "/usr/bin/agy" },
+            profile,
+            cwd: directory,
+            baseEnv,
+            auth,
+          }).env ?? {};
+        expect(profile.signInDirectory).toBeDefined();
+        expect(env.DISPLAY).toBe(":0");
+        expect(env.PATH).toBe(`${profile.signInDirectory}:/usr/bin:/bin`);
+        expect(env.SSH_CONNECTION).toBeUndefined();
+
+        const urls: Array<string> = [];
+        const received = yield* Deferred.make<void>();
+        yield* watchAntigravitySignInUrl(profile.signInDirectory ?? "", (url) =>
+          Effect.sync(() => urls.push(url)).pipe(
+            Effect.andThen(Deferred.succeed(received, undefined)),
+          ),
+        );
+        const opener = yield* spawner.spawn(
+          ChildProcess.make(path.join(profile.signInDirectory ?? "", "xdg-open"), [
+            enterpriseAuthorizationUrl,
+          ]),
+        );
+        expect(Number(yield* opener.exitCode)).toBe(0);
+        yield* Deferred.await(received);
+        expect(urls).toEqual([enterpriseAuthorizationUrl]);
+
+        expect((yield* prepare({ ...baseEnv, DISPLAY: ":1" })).signInDirectory).toBeUndefined();
+      }),
   );
 
   it.effect("runs the browser helper with installed Node in standalone builds", () =>

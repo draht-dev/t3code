@@ -46,3 +46,26 @@ it.effect("rejects different targets, credentials, fragments, and duplicate OAut
     }
   }),
 );
+
+it.effect("accepts Gemini Enterprise's localhost callback only for its own sign-in", () =>
+  Effect.gen(function* () {
+    const enterprise = {
+      redirectUri: "http://localhost:41929/auth/callback",
+      state: "owned-state",
+    };
+    const callback =
+      "http://localhost:41929/auth/callback?state=owned-state&iss=https://accounts.google.com" +
+      "&code=4/example&scope=email%20openid&authuser=0&hd=example.com&prompt=consent";
+    const parsed = yield* validateAntigravityCallbackUrl(instanceId, enterprise, callback);
+    assert.equal(parsed.toString(), new URL(callback).toString());
+    for (const other of [
+      "http://127.0.0.1:41929/auth/callback?state=owned-state&code=x",
+      "http://localhost:41929/?state=owned-state&code=x",
+    ]) {
+      const result = yield* validateAntigravityCallbackUrl(instanceId, enterprise, other).pipe(
+        Effect.exit,
+      );
+      assert.isTrue(Exit.isFailure(result), other);
+    }
+  }),
+);
