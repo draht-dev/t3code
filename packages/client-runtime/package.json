@@ -39,6 +39,9 @@
       "types": "./src/threadRowLayout.ts",
       "default": "./src/threadRowLayout.ts"
     },
+    "./solar-system": "./src/solarSystem.ts",
+    "./solar-chart": "./src/solarChart.ts",
+    "./solar-viewer": "./src/solar/viewer.ts",
     "./saved-views": {
       "types": "./src/savedViews.ts",
       "default": "./src/savedViews.ts"

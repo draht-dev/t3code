@@ -48,6 +48,12 @@ While enabled, Active is sorted by most recent return (manual reordering is paus
 
 Enable **Settings → Labs → Boring sidebar (group by project)** on web/desktop (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and sidebar drag-reordering are disabled (dragging a thread onto the composer still works).
 
+### Explore your projects as a solar system
+
+Open **Solar system** from the sidebar or command palette (on mobile, **Settings → Solar system**). Each project starts on its own planet. Use **Group projects** to give several projects a shared planet, then select that planet to fly into its orbit. Drag to turn the camera, and scroll or pinch to zoom. You can also use the camera buttons or open a thread directly from the roster. Each project has a surface outpost that grows with its fleet. Ship colors show thread status; select a ship or its roster entry to open the conversation.
+
+Planet groups stay on this device. **Edit planet → Ungroup projects** gives the projects their own planets again without moving files or interrupting agents.
+
 ## Settle, snooze, and archive
 
 | Action      | When to use          | Effect                                                                                                                                         |

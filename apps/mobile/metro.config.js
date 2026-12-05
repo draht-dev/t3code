@@ -35,6 +35,7 @@ config.resolver = {
     "@t3tools/mobile-third-party-licenses": generatedLicenseModuleRoot,
     "@t3tools/mobile-device-stream": generatedDeviceStreamRoot,
     "@t3tools/mobile-preview-stream": generatedPreviewStreamRoot,
+    "@t3tools/mobile-solar-scene": path.join(__dirname, ".generated", "solar-scene"),
   },
 };
 
@@ -71,12 +72,11 @@ async function generateMobileThirdPartyLicenses() {
 }
 
 async function prepareStreamScripts() {
-  const { generateDeviceStreamScript, generatePreviewStreamScript } = await import(
-    pathToFileURL(path.join(__dirname, "scripts", "generate-device-stream.mts")).href
-  );
+  const { generateDeviceStreamScript, generatePreviewStreamScript, generateSolarSceneScript } =
+    await import(pathToFileURL(path.join(__dirname, "scripts", "generate-device-stream.mts")).href);
   const generateAll = () =>
     Promise.all([generateDeviceStreamScript(), generatePreviewStreamScript()]);
-  await generateAll();
+  await Promise.all([generateAll(), generateSolarSceneScript()]);
   if (process.env.NODE_ENV !== "production") {
     let rebuild = Promise.resolve();
     for (const [directory, files, generate] of [
@@ -92,13 +92,20 @@ async function prepareStreamScripts() {
       ],
       ["packages/client-runtime/src/device", ["stream.ts", "hubAccess.ts"], generateAll],
       [
+        "apps/mobile/src/features/solar-system",
+        ["solar-scene.browser.ts"],
+        generateSolarSceneScript,
+      ],
+      ["packages/client-runtime/src/solar", null, generateSolarSceneScript],
+      ["packages/client-runtime/src", ["solarChart.ts"], generateSolarSceneScript],
+      [
         "packages/client-runtime/src/preview",
         ["serverBrowserStream.ts"],
         generatePreviewStreamScript,
       ],
     ]) {
       fs.watch(path.join(workspaceRoot, directory), { persistent: false }, (_event, filename) => {
-        if (filename && !files.includes(String(filename))) return;
+        if (filename && files && !files.includes(String(filename))) return;
         rebuild = rebuild
           .then(generate)
           .then(() => undefined)
