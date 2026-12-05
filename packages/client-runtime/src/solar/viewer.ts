@@ -218,24 +218,14 @@ export function createSolarViewer(
   observer.observe(host);
   resize();
   const materialize = (contact: Contact) => {
-    const el = contact.href ? document.createElement("a") : document.createElement("button");
-    if (el instanceof HTMLAnchorElement && contact.href) el.href = contact.href;
-    else if (el instanceof HTMLButtonElement) el.type = "button";
+    const el = document.createElement("button");
+    el.type = "button";
     el.hidden = true;
     el.textContent = contact.text;
     el.title = contact.title;
     el.setAttribute("aria-label", contact.title);
     el.style.setProperty("--signal", contact.color);
-    el.addEventListener("click", (event) => {
-      if (
-        contact.href &&
-        event instanceof MouseEvent &&
-        (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      )
-        return;
-      event.preventDefault();
-      onPick(contact.key);
-    });
+    el.addEventListener("click", () => onPick(contact.key));
     labels.append(el);
     return { contact, element: el };
   };

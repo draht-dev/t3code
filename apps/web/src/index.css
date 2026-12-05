@@ -250,7 +250,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-error-foreground: var(--error-foreground);
   --color-tool-error-icon: var(--tool-error-icon);
   --color-orbit-deep: #060c15;
-  --color-orbit-panel: #101c29;
   --color-orbit-signal: #b6e2eb;
   --color-error: var(--error);
   --color-error-surface: var(--error-surface);

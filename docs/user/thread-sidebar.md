@@ -48,11 +48,13 @@ While enabled, Active is sorted by most recent return (manual reordering is paus
 
 Enable **Settings → Labs → Boring sidebar (group by project)** on web/desktop (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and sidebar drag-reordering are disabled (dragging a thread onto the composer still works).
 
-### Explore your projects as a solar system
+### Manage sessions in the agent fleet
 
-Open **Solar system** from the sidebar or command palette (on mobile, **Settings → Solar system**). Each project starts on its own planet. Use **Group projects** to give several projects a shared planet, then select that planet to fly into its orbit. Drag to turn the camera, and scroll or pinch to zoom. You can also use the camera buttons or open a thread directly from the roster. Each project has a surface outpost that grows with its fleet. Ship colors show thread status; select a ship or its roster entry to open the conversation.
+Open **Agent fleet** from the sidebar or command palette. On mobile, use the command palette or find **Agent fleet** under **Agents** in Settings. **Needs you** brings together approvals, questions, guest requests, plans ready for review, and new failures across your projects. **Active** shows ongoing work, including agents waiting for delegated work. Search for a session or narrow the roster to a project.
 
-Planet groups stay on this device. **Edit planet → Ungroup projects** gives the projects their own planets again without moving files or interrupting agents.
+Select a session to chat or answer a request in the fleet. Use **Previous session** and **Next session** to switch conversations. Each session keeps its own draft. Close the chat to return to the same fleet view.
+
+Open **Orbital chart** to explore projects as planets. **Group projects** puts several projects on one planet on this device. Select a planet to see its fleet, or a ship to open its chat. **Edit planet → Ungroup projects** gives the projects separate planets again.
 
 ## Settle, snooze, and archive
 

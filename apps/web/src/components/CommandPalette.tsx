@@ -66,7 +66,7 @@ import {
   ArrowLeftIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
-  OrbitIcon,
+  LayersIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -1893,8 +1893,8 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:solar-system",
     searchTerms: ["solar system", "space", "planet", "cluster", "fleet", "agents", "projects"],
-    title: gt`Open solar system`,
-    icon: <OrbitIcon className={ITEM_ICON_CLASS} />,
+    title: gt`Open agent fleet`,
+    icon: <LayersIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/solar-system" });
     },

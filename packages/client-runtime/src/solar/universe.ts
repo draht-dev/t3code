@@ -42,7 +42,6 @@ export interface Contact {
   key: string;
   text: string;
   title: string;
-  href?: string;
   color: string;
   position: Vector3;
   radius: number;
@@ -273,9 +272,8 @@ export function createSector(plan: FlightPlan, atlas: ReturnType<typeof createSu
       if (detailed)
         contacts.push({
           key: ship.key,
-          text: String(j + 1).padStart(2, "0"),
+          text: ship.title,
           title: ship.title,
-          href: ship.href,
           color: SHIP_COLOR[ship.status],
           position,
           radius: radius * 0.19,

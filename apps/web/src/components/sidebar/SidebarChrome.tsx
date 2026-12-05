@@ -2,7 +2,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ChartNoAxesColumnIcon,
-  OrbitIcon,
+  LayersIcon,
   SettingsIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -307,8 +307,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             />
           ) : null}
           <SidebarUtilityItem
-            icon={<OrbitIcon />}
-            label={gt`Solar system`}
+            icon={<LayersIcon />}
+            label={gt`Agent fleet`}
             onClick={() => {
               closeMobileSidebar();
               void navigate({ to: "/solar-system" });

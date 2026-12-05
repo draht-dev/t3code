@@ -16,7 +16,7 @@ function seed(key: string) {
   for (let i = 0; i < key.length; i++) value = Math.imul(value, 33) ^ key.charCodeAt(i);
   return value >>> 0;
 }
-export function planetColor(planet: SolarPlanet) {
+function planetColor(planet: SolarPlanet) {
   return TINTS[seed(planet.key) % TINTS.length]!;
 }
 export function solarSector(planets: readonly SolarPlanet[], requested: number) {
@@ -51,7 +51,6 @@ export function solarChart(
           key: scopedThreadKey(ship.ref),
           title: ship.title,
           status: ship.status,
-          href: `/${encodeURIComponent(ship.ref.environmentId)}/${encodeURIComponent(ship.ref.threadId)}`,
         })),
       };
     }),

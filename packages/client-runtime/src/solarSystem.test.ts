@@ -1,9 +1,10 @@
-import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, RuntimeRequestId, ThreadId } from "@t3tools/contracts";
 import { expect, it } from "vite-plus/test";
+import { scopedThreadKey } from "./environment/scoped.ts";
 import { solarChart, solarSector } from "./solarChart.ts";
-import { buildSolarSystem, savePlanetGroup } from "./solarSystem.ts";
+import { buildSolarSystem, fleetNeighbors, fleetRoster, savePlanetGroup } from "./solarSystem.ts";
 import { presentThreadShell, scopeProject } from "./state/models.ts";
-import { v2Project, v2ThreadShell } from "./state/orchestrationV2TestFixtures.ts";
+import { v2Now, v2Project, v2ThreadShell } from "./state/orchestrationV2TestFixtures.ts";
 
 it("keeps identically numbered projects and agent threads on different machines distinct", () => {
   const here = EnvironmentId.make("here"),
@@ -23,7 +24,10 @@ it("keeps identically numbered projects and agent threads on different machines 
   ];
   const solo = buildSolarSystem(projects, threads, []);
   expect(solo.map((p) => p.ships.map((s) => s.status))).toEqual([["working"], ["offline"]]);
-  expect(solo.map((p) => p.working)).toEqual([1, 0]);
+  const sections = fleetRoster(solo);
+  expect(
+    fleetNeighbors(sections, { environmentId: there, threadId: running.id }).previous?.ref,
+  ).toEqual({ environmentId: here, threadId: running.id });
   const group = {
     id: "fleet",
     name: "Meridian",
@@ -65,13 +69,90 @@ it("lights and grows an outpost from its own visible fleet", () => {
   });
   const fleet = [shell, failed, { ...shell, id: ThreadId.make("remote"), remoteWorking: true }];
   const planet = buildSolarSystem([project], fleet, [])[0]!;
-  expect(planet.working).toBe(1);
   expect(planet.ships.map((ship) => ship.status)).toEqual(["failed", "working", "docked"]);
   expect(planet.projects[0]).toMatchObject({ beacon: "failed", shipCount: 3 });
   expect(buildSolarSystem([project], [], [])[0]?.projects[0]).toMatchObject({
     beacon: null,
     shipCount: 0,
   });
+});
+
+it("keeps agent waits in the active fleet and reserves attention for human decisions", () => {
+  const env = EnvironmentId.make("local");
+  const project = scopeProject(env, v2Project);
+  const running = presentThreadShell(env, {
+    ...v2ThreadShell,
+    latestRunId: RunId.make("run"),
+    status: "running",
+  });
+  const ready = presentThreadShell(env, v2ThreadShell);
+  const child = presentThreadShell(env, {
+    ...v2ThreadShell,
+    id: ThreadId.make("child"),
+    lineage: {
+      ...v2ThreadShell.lineage,
+      parentThreadId: running.id,
+      relationshipToParent: "subagent",
+    },
+    status: "running",
+    latestRunId: RunId.make("child-run"),
+    pendingRuntimeRequest: {
+      id: RuntimeRequestId.make("request"),
+      kind: "user_input",
+      createdAt: v2Now,
+    },
+  });
+  const planets = buildSolarSystem(
+    [project],
+    [
+      { ...running, title: "Delegating", blockedOnThreadWait: true },
+      { ...running, title: "Approval", hasPendingApprovals: true },
+      { ...running, title: "Question", pendingSubagentRequest: "user_input" },
+      { ...child, title: "Coordinator question" },
+      {
+        ...child,
+        title: "Snoozed question",
+        lineage: ready.lineage,
+        snoozedUntil: "2099-01-01T10:00:00Z",
+        snoozedAt: child.pendingUserInputAt ?? null,
+      },
+      {
+        ...child,
+        title: "Secret",
+        source: {
+          ...child.source,
+          pendingRuntimeRequest: { ...child.source.pendingRuntimeRequest!, userOnly: true },
+        },
+      },
+      { ...ready, title: "Plan", interactionMode: "plan", hasActionableProposedPlan: true },
+      { ...ready, title: "Guest", pendingGuestMessageCount: 1 },
+      { ...ready, title: "Idle" },
+      { ...running, title: "Disconnected", connectionPhase: "offline", hasPendingApprovals: true },
+    ],
+    [],
+    "2026-06-20T12:15:00.000Z",
+  );
+  expect(
+    fleetRoster(planets).map((section) => [section.key, section.ships.map((ship) => ship.title)]),
+  ).toEqual([
+    ["attention", ["Approval", "Guest", "Plan", "Question", "Secret"]],
+    ["active", ["Coordinator question", "Delegating"]],
+    ["other", ["Idle", "Snoozed question", "Disconnected"]],
+  ]);
+  expect(
+    fleetRoster(planets, "  aPpRoV  ").flatMap((section) => section.ships.map((s) => s.title)),
+  ).toEqual(["Approval"]);
+});
+
+it("includes sessions started without a project while hiding an empty scratch workspace", () => {
+  const environment = EnvironmentId.make("local");
+  const scratch = { ...scopeProject(environment, v2Project), isScratch: true as const };
+  const thread = presentThreadShell(environment, v2ThreadShell);
+  expect(buildSolarSystem([scratch], [], [])).toEqual([]);
+  expect(
+    fleetRoster(buildSolarSystem([scratch], [{ ...thread, hasPendingApprovals: true }], []))[0]!
+      .ships[0]?.ref.threadId,
+  ).toBe(thread.id);
 });
 
 it("keeps big systems navigable without drawing an unbounded scene", () => {
@@ -100,8 +181,8 @@ it("keeps big systems navigable without drawing an unbounded scene", () => {
   expect(deepLink.worlds[0]?.seed).toBe(overview.worlds[0]?.seed);
   expect(ships.length).toBeGreaterThan(overview.worlds[0]!.ships.length);
   expect(ships.length).toBeLessThan(threads.length);
-  expect(ships.map((s) => decodeURIComponent(s.href.split("/").at(-1)!))).toEqual(
-    focus.ships.slice(0, ships.length).map((ship) => ship.ref.threadId),
+  expect(ships.map((s) => s.key)).toEqual(
+    focus.ships.slice(0, ships.length).map((ship) => scopedThreadKey(ship.ref)),
   );
 });
 

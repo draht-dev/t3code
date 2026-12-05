@@ -272,6 +272,12 @@ function useSettingsIndexSections(): SettingsListSection[] {
     {
       title: gt`Agents`,
       rows: [
+        {
+          id: "solar-system",
+          icon: "square.grid.2x2",
+          label: gt`Agent fleet`,
+          onPress: () => navigation.dispatch(StackActions.push("SolarSystem")),
+        },
         serverPage("SettingsProviderAccounts", "person.crop.circle", gt`Providers`),
         serverPage("SettingsThreads", "text.bubble", gt`Threads`),
         page("SettingsScheduledTasks", "clock", gt`Scheduled tasks`),
@@ -292,12 +298,6 @@ function useSettingsIndexSections(): SettingsListSection[] {
           gt`Source control & issues`,
         ),
         serverPage("SettingsWorktrees", "square.on.square", gt`Worktrees`),
-        {
-          id: "solar-system",
-          icon: "globe",
-          label: gt`Solar system`,
-          onPress: () => navigation.dispatch(StackActions.push("SolarSystem")),
-        },
       ],
     },
     {

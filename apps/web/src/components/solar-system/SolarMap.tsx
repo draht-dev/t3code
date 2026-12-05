@@ -1,8 +1,7 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { solarChart } from "@t3tools/client-runtime/solar-chart";
 import type { SolarViewer } from "@t3tools/client-runtime/solar-viewer";
-import type { SolarPlanet } from "@t3tools/client-runtime/solar-system";
-import { useNavigate } from "@tanstack/react-router";
+import type { FleetShip, SolarPlanet } from "@t3tools/client-runtime/solar-system";
 import { useGT } from "gt-react";
 import {
   ArrowLeftIcon,
@@ -27,13 +26,14 @@ export function SolarMap({
   sector,
   focus,
   onFocus,
+  onShip,
 }: {
   sector: readonly SolarPlanet[];
   focus: SolarPlanet | null;
-  onFocus: (planet: SolarPlanet) => void;
+  onFocus: (key: string | null) => void;
+  onShip: (ship: FleetShip) => void;
 }) {
-  const gt = useGT(),
-    navigate = useNavigate();
+  const gt = useGT();
   const stage = useRef<HTMLElement>(null);
   const fullscreen = useSyncExternalStore(
     subscribeFullScreen,
@@ -54,11 +54,16 @@ export function SolarMap({
   const select = useEffectEvent((key: string) => {
     const ship = focus?.ships.find((s) => scopedThreadKey(s.ref) === key);
     if (ship) {
-      void navigate({ to: "/$environmentId/$threadId", params: ship.ref });
+      if (document.fullscreenElement === stage.current && stage.current) {
+        void document
+          .exitFullscreen()
+          .catch(() => undefined)
+          .then(() => onShip(ship));
+      } else onShip(ship);
       return;
     }
     const planet = sector.find((p) => p.key === key);
-    if (planet) onFocus(planet);
+    if (planet) onFocus(planet.key);
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- one GPU context owns this viewport until the route unmounts or WebGL is lost
   useEffect(() => {
@@ -96,7 +101,10 @@ export function SolarMap({
       className="relative isolate min-w-0 overflow-hidden rounded-lg border border-orbit-signal/15 bg-orbit-deep text-white/95"
       aria-label={gt`Orbital chart`}
     >
-      <div ref={host} className={full ? "absolute inset-0" : "aspect-[1.54] w-full min-w-0"} />
+      <div
+        ref={host}
+        className={full ? "h-full w-full" : "aspect-[1.54] max-h-[28rem] w-full min-w-0"}
+      />
       {unavailable ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center text-sm text-white/80">{gt`3D is unavailable on this browser`}</div>
       ) : null}
@@ -110,7 +118,7 @@ export function SolarMap({
               variant="overlay"
               size="compact"
               aria-label={gt`System overview`}
-              onClick={() => void navigate({ to: "/solar-system", search: {} })}
+              onClick={() => onFocus(null)}
             >
               <ArrowLeftIcon />
               {focus.name}
