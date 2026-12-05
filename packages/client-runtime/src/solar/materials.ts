@@ -56,13 +56,14 @@ export function planetMaterial(
       uGeography: { value: map.textures[1] },
       uSun: { value: sun },
       uRing: { value: world.ringed },
+      uEmphasis: { value: world.emphasized ? 1 : 0.42 },
       uRingNormal: { value: ringNormal },
       uSites: { value: sites },
     },
     vertexShader: vertex,
     fragmentShader: /* glsl */ `
       varying vec2 vMap; varying vec3 vLocal,vPosition,vNormal;
-      uniform sampler2D uPaint,uGeography;uniform vec3 uSun,uRingNormal;uniform bool uRing;
+      uniform sampler2D uPaint,uGeography;uniform vec3 uSun,uRingNormal;uniform bool uRing;uniform float uEmphasis;
       uniform vec4 uSites[9];
       void main(){
         vec3 n=normalize(vLocal),v=normalize(cameraPosition-vPosition),l=uSun;
@@ -84,7 +85,7 @@ export function planetMaterial(
         float edge=pow(1.-max(0.,dot(normalize(vNormal),v)),3.1);
         vec3 air=mix(vec3(.051,.28,.59),vec3(.64,.39,.23),1.-smoothstep(-.12,.26,nl));
         day+=air*edge*(.23+1.7*smoothstep(-.32,.56,nl));
-        gl_FragColor=vec4(day,1.);${finish}
+        gl_FragColor=vec4(day*uEmphasis,1.);${finish}
       }`,
   });
 }
@@ -166,7 +167,7 @@ export function bakeSky(renderer: WebGLRenderer) {
       float lane=exp(-8.*abs(b)),core=exp(-16.*abs(b-.085));
       float dust=fbm(d*8.+vec3(wisps*3.,.24,7.));
       vec3 gas=mix(vec3(.034,.12,.19),vec3(.27,.115,.076),smoothstep(.39,.60,wisps));
-      vec3 c=vec3(.002,.004,.012)+gas*(.20+lane*2.0)*pow(dust,2.)+vec3(.11,.18,.27)*core*grain;
+      vec3 c=vec3(.002,.005,.014)+gas*(.15+lane*1.45)*pow(dust,2.)+vec3(.085,.14,.21)*core*grain;
       float filaments=fbm(d*36.+vec3(dust*3.,grain,0.));
       c*=.81+.35*filaments;
       c+=vec3(.09,.12,.19)*lane*smoothstep(.55,.74,filaments)*smoothstep(.4,.60,grain);

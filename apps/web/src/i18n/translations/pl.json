@@ -23896,12 +23896,9 @@
   "f6a1c2810b49c54d": "Nazwa planety",
   "8a1e56e027927a8e": "Rozgrupuj projekty",
   "aee3bf37b9e9c52d": "Mapa orbitalna",
-  "46a09c5b1e2f22a3": "Orbita planety",
   "6d00f552ef2ea348": "Widok układu",
   "cc1fa2feb256d07f": "Obróć widok",
   "3a392e5731d8b35a": ["Przybliż planetę ", ["name"]],
-  "65a63ffad2d0925a": "Każdy statek otwiera wątek swojego agenta.",
-  "bb7d81658b212910": "Wybierz planetę, aby zobaczyć jej flotę.",
   "b800384630d72b5c": "Poprzedni sektor",
   "81d6c44486db8d0b": ["Sektor ", ["page"], " z ", ["total"]],
   "4aa969b7f4c10179": "Następny sektor",
@@ -23929,5 +23926,8 @@
   "e6e80a244b9aea2f": "Zamknij czat",
   "a9346ae6fb2973e6": "Sesje",
   "e2ce85ed9b4ef7b3": "Przegląd floty",
-  "c44cf33866457a30": "Dodaj projekt, aby zobaczyć tutaj jego sesje."
+  "c44cf33866457a30": "Dodaj projekt, aby zobaczyć tutaj jego sesje.",
+  "ce47b8055d21edf2": "Planety",
+  "addc7f3b72bc48c6": "Resetuj widok",
+  "e523781c6c5812a5": "Filtruj sesje"
 }

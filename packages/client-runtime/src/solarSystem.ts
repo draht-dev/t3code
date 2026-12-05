@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import { msg } from "gt-i18n";
 
 import { scopedProjectKey } from "./environment/scoped.ts";
+import { fleetSection, type ShipStatus } from "./solar/activity.ts";
 import { THREAD_STATUS_TEXT } from "./state/threadActivityAnnouncement.ts";
 import { effectiveSnoozed, hasUnseenRunFailure } from "./state/threadSettled.ts";
 import {
@@ -12,6 +13,8 @@ import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
 } from "./state/models.ts";
+
+export type { ShipStatus } from "./solar/activity.ts";
 
 const PlanetGroup = Schema.Struct({
   id: Schema.NonEmptyString,
@@ -35,8 +38,10 @@ export function savePlanetGroup(groups: readonly PlanetGroup[], edited: PlanetGr
   ];
 }
 
-const priority = { waiting: 0, failed: 1, working: 2, docked: 3, offline: 4 };
-export type ShipStatus = keyof typeof priority;
+const priority = { waiting: 0, failed: 1, working: 2, docked: 3, offline: 4 } satisfies Record<
+  ShipStatus,
+  number
+>;
 
 const activities = {
   approval: { status: "waiting", label: THREAD_STATUS_TEXT.approval },
@@ -137,13 +142,7 @@ export function fleetRoster(planets: readonly SolarPlanet[], query = "") {
         )
       )
         continue;
-      const section =
-        ship.status === "working"
-          ? "active"
-          : ship.status === "waiting" || ship.status === "failed"
-            ? "attention"
-            : "other";
-      sections[section].push(ship);
+      sections[fleetSection(ship.status)].push(ship);
     }
   }
   return FLEET_SECTIONS.map((section) => ({

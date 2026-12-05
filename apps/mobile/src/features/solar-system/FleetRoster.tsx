@@ -1,4 +1,5 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import type { OrbitFilter } from "@t3tools/client-runtime/solar-chart";
 import {
   fleetRoster,
   type FleetShip,
@@ -64,14 +65,18 @@ export function FleetRoster({
   planets,
   onSelect,
   searchable = true,
+  filter = "sessions",
 }: {
   planets: readonly SolarPlanet[];
   onSelect: (ship: FleetShip) => void;
   searchable?: boolean;
+  filter?: OrbitFilter;
 }) {
   const gt = useGT();
   const [query, setQuery] = useState("");
-  const sections = fleetRoster(planets, searchable ? query : "");
+  const sections = fleetRoster(planets, searchable ? query : "").filter(
+    (section) => filter === "sessions" || section.key === filter,
+  );
   return (
     <>
       {searchable && (

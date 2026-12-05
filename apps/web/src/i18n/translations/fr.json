@@ -22397,12 +22397,9 @@
   "f6a1c2810b49c54d": "Nom de la planète",
   "8a1e56e027927a8e": "Dissocier les projets",
   "aee3bf37b9e9c52d": "Carte orbitale",
-  "46a09c5b1e2f22a3": "Orbite de la planète",
   "6d00f552ef2ea348": "Vue du système",
   "cc1fa2feb256d07f": "Faire pivoter la vue",
   "3a392e5731d8b35a": ["Zoomer sur ", ["name"]],
-  "65a63ffad2d0925a": "Chaque vaisseau ouvre le fil de son agent.",
-  "bb7d81658b212910": "Sélectionnez une planète pour voir sa flotte.",
   "b800384630d72b5c": "Secteur précédent",
   "81d6c44486db8d0b": ["Secteur ", ["page"], " sur ", ["total"]],
   "4aa969b7f4c10179": "Secteur suivant",
@@ -22430,5 +22427,8 @@
   "e6e80a244b9aea2f": "Fermer la discussion",
   "a9346ae6fb2973e6": "Sessions",
   "e2ce85ed9b4ef7b3": "Vue d’ensemble de la flotte",
-  "c44cf33866457a30": "Ajoutez un projet pour voir ses sessions ici."
+  "c44cf33866457a30": "Ajoutez un projet pour voir ses sessions ici.",
+  "ce47b8055d21edf2": "Planètes",
+  "addc7f3b72bc48c6": "Réinitialiser la vue",
+  "e523781c6c5812a5": "Filtrer les sessions"
 }

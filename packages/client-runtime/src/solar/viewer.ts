@@ -17,16 +17,21 @@ import { createRenderScheduler } from "../device/renderScheduler.ts";
 import type { FlightPlan } from "../solarChart.ts";
 import { bakeSky } from "./materials.ts";
 import { createSurfaceAtlas } from "./atlas.ts";
+import { placeOrbitLabel } from "./labelLayout.ts";
 import { createSector, distantStars, type Contact } from "./universe.ts";
 
-type Command = "rotate" | "in" | "out";
+type Command = "rotate" | "in" | "out" | "reset";
 export type SolarViewer = ReturnType<typeof createSolarViewer>;
 const UP = new Vector3(0, 1, 0);
 const css = `[data-flight-screen]{position:relative;overflow:hidden;isolation:isolate;background:#060b14}
 [data-flight-screen] canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}[data-flight-screen] canvas:active{cursor:grabbing}
 [data-flight-labels]{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-[data-flight-labels] :is(button,a){position:absolute;top:0;left:0;display:block;max-width:28%;padding:3px 6px;border:0;border-left:2px solid var(--signal);border-radius:1px;background:rgba(5,13,22,.80);color:#eaf3f7;font:500 11px/1.3 ui-monospace,Menlo,monospace;text-decoration:none;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;cursor:pointer;pointer-events:auto;translate:-50% 0}
-[data-flight-labels] [hidden]{display:none!important}[data-flight-labels] :is(button,a):is(:hover,:focus-visible){outline:1px solid var(--signal);background:#102336;color:white}`;
+[data-flight-labels] button{position:absolute;top:0;left:0;box-sizing:border-box;width:var(--label-width);height:36px;padding:3px 7px 3px 17px;border:1px solid #718a9f55;border-radius:5px;background:linear-gradient(110deg,#142431f5,#09131eee);text-align:start;color:#f0f5fa;cursor:pointer;pointer-events:auto;font:600 11px/14px system-ui,sans-serif;box-shadow:0 2px 6px #0005}
+[data-flight-labels] button::before{content:"";position:absolute;top:9px;inset-inline-start:6px;width:5px;height:5px;border-radius:100%;background:var(--signal)}
+[data-flight-labels] button span,[data-flight-labels] button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-flight-labels] button small{font:500 10px/13px system-ui,sans-serif;color:var(--signal)}
+[data-flight-labels] i{position:absolute;top:0;left:0;height:1px;transform-origin:0 50%;background:var(--signal);opacity:.60}
+[data-flight-labels] [hidden]{display:none!important}[data-flight-labels] button:is(:hover,:focus-visible){border-color:var(--signal);outline:1px solid var(--signal);background:#142c3c}`;
 
 export function createSolarViewer(
   host: HTMLElement,
@@ -47,6 +52,7 @@ export function createSolarViewer(
   const style = document.createElement("style");
   style.textContent = css;
   const labels = document.createElement("div");
+  const textMetrics = document.createElement("canvas").getContext("2d");
   labels.dataset.flightLabels = "";
   host.dataset.flightScreen = "";
   host.append(style, canvas, labels);
@@ -80,9 +86,16 @@ export function createSolarViewer(
   let sector: ReturnType<typeof createSector> | null = null,
     plan: FlightPlan | null = null,
     lastPlan = "";
-  let markers: { contact: Contact; element: HTMLElement }[] = [];
+  let markers: {
+    contact: Contact;
+    element: HTMLButtonElement;
+    leader: HTMLElement;
+    preferredWidth: number;
+    visible: boolean;
+  }[] = [];
   let width = 0,
     height = 0,
+    labelWidth = 0,
     ratio = 1,
     failed = false;
   let flight: {
@@ -108,11 +121,15 @@ export function createSolarViewer(
           .clone()
           .addScaledVector(new Vector3().crossVectors(UP, body.eye).normalize(), 0.2 * body.radius)
       : new Vector3(0, -0.1, 0.36);
-    const eye = body ? body.eye : new Vector3(0, 0.465, 0.885).normalize();
+    const eye = body ? body.eye : new Vector3(0, 0.57, 0.82).normalize();
+    const extent = Math.max(1, ...(sector?.bodies.map((b) => b.center.length() + b.radius) ?? []));
     const distance =
-      (body ? body.radius * 4.75 : plan && plan.worlds.length > 4 ? 15.6 : 13.6) * fit;
+      (body
+        ? body.radius * (plan?.worlds.find((world) => world.key === body.key)?.ringed ? 6.4 : 5.85)
+        : 4.25 + 1.48 * extent) * fit;
     const to = target.clone().addScaledVector(eye, distance);
     if (animate && width && height && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      host.removeAttribute("data-solar-ready");
       controls.minDistance = 0.01;
       controls.maxDistance = 80;
       flight = {
@@ -157,7 +174,9 @@ export function createSolarViewer(
         controls.update();
       }
       renderer.render(scene, camera);
-      for (const { contact, element } of markers) {
+      const occupied: NonNullable<ReturnType<typeof placeOrbitLabel>>[] = [];
+      for (const marker of markers) {
+        const { contact, element, leader } = marker;
         point.copy(contact.position).project(camera);
         ray.subVectors(contact.position, camera.position);
         const distance = ray.length();
@@ -177,13 +196,34 @@ export function createSolarViewer(
               toCenter.lengthSq() - along * along < b.radius * b.radius
             );
           });
-        element.hidden = hidden;
-        if (hidden) continue;
+        marker.visible = !hidden;
         const lift = Math.min(
           85,
           (height * contact.radius) / (2 * distance * Math.tan((camera.fov * Math.PI) / 360)),
         );
-        element.style.transform = `translate(${Math.round(((point.x + 1) * width) / 2)}px,${Math.round(((1 - point.y) * height) / 2 + lift + 4)}px)`;
+        const x = ((point.x + 1) * width) / 2,
+          y = ((1 - point.y) * height) / 2;
+        const box =
+          !hidden &&
+          placeOrbitLabel(
+            x,
+            y,
+            lift,
+            Math.min(labelWidth, marker.preferredWidth),
+            36,
+            { width, height },
+            occupied,
+          );
+        element.hidden = leader.hidden = !box;
+        if (!box) continue;
+        occupied.push(box);
+        element.style.transform = `translate(${Math.round(box.x)}px,${Math.round(box.y)}px)`;
+        const dx = box.nearX - x,
+          dy = box.nearY - y;
+        const distanceToLabel = Math.hypot(dx, dy),
+          start = Math.min(lift + 1, distanceToLabel);
+        leader.style.width = `${distanceToLabel - start}px`;
+        leader.style.transform = `translate(${x + (dx * start) / distanceToLabel}px,${y + (dy * start) / distanceToLabel}px) rotate(${Math.atan2(dy, dx)}rad)`;
       }
       if (!flight) host.dataset.solarReady = "true";
       else scheduler.invalidate();
@@ -207,6 +247,8 @@ export function createSolarViewer(
     const was = width / height;
     width = w;
     height = h;
+    labelWidth = Math.min(152, Math.max(93, Math.floor(w * 0.29)));
+    host.style.setProperty("--label-width", `${labelWidth}px`);
     ratio = Math.min(window.devicePixelRatio || 1, 1.65, 1600 / w, 1100 / h);
     stars.material.uniforms.ratio!.value = ratio;
     camera.aspect = w / h;
@@ -221,13 +263,33 @@ export function createSolarViewer(
     const el = document.createElement("button");
     el.type = "button";
     el.hidden = true;
-    el.textContent = contact.text;
-    el.title = contact.title;
+    const name = document.createElement("span"),
+      detail = document.createElement("small");
+    name.textContent = contact.text;
+    detail.textContent = contact.detail;
+    el.append(name, detail);
+    el.title = `${contact.title} · ${contact.detail}`;
     el.setAttribute("aria-label", contact.title);
+    el.setAttribute("aria-description", contact.detail);
     el.style.setProperty("--signal", contact.color);
+    let preferredWidth = 152;
+    if (textMetrics) {
+      textMetrics.font = "600 11px system-ui,sans-serif";
+      const titleWidth = textMetrics.measureText(contact.text).width;
+      textMetrics.font = "500 10px system-ui,sans-serif";
+      preferredWidth = Math.max(
+        70,
+        Math.ceil(28 + Math.max(titleWidth, textMetrics.measureText(contact.detail).width)),
+      );
+    }
+    el.style.maxWidth = `${preferredWidth}px`;
     el.addEventListener("click", () => onPick(contact.key));
+    const leader = document.createElement("i");
+    leader.hidden = true;
+    leader.style.setProperty("--signal", contact.color);
+    labels.prepend(leader);
     labels.append(el);
-    return { contact, element: el };
+    return { contact, element: el, leader, preferredWidth, visible: false };
   };
   let tap: { id: number; x: number; y: number } | null = null;
   const down = (e: PointerEvent) => {
@@ -247,10 +309,9 @@ export function createSolarViewer(
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(sector.contacts.map((c) => c.object));
     const object = hits[0]?.object;
-    const found = markers.find(
-      ({ contact, element }) =>
-        !element.hidden && (contact.object === object || contact.object === object?.parent),
-    );
+    const found =
+      object &&
+      markers.find(({ contact, visible }) => visible && !!contact.object.getObjectById(object.id));
     if (found) onPick(found.contact.key);
   };
   canvas.addEventListener("pointerdown", down);
@@ -278,7 +339,7 @@ export function createSolarViewer(
         previous.dispose();
       }
       labels.replaceChildren();
-      markers = sector.contacts.map(materialize);
+      markers = sector.contacts.sort((a, b) => a.priority - b.priority).map(materialize);
       const body = focusBody();
       if (body) keyLight.position.copy(body.center).negate().normalize().addScaledVector(UP, 0.38);
       else keyLight.position.set(-5, 5, 4);
@@ -288,6 +349,11 @@ export function createSolarViewer(
     },
     command(cmd: Command) {
       stopFlight();
+      if (cmd === "reset") {
+        frame(true);
+        redraw();
+        return;
+      }
       const offset = camera.position.clone().sub(controls.target);
       if (cmd === "rotate") offset.applyAxisAngle(UP, Math.PI / 7);
       else

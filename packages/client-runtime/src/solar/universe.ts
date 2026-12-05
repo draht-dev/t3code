@@ -9,6 +9,7 @@ import {
   IcosahedronGeometry,
   InstancedMesh,
   LineBasicMaterial,
+  LineDashedMaterial,
   LineLoop,
   Matrix4,
   Mesh,
@@ -24,7 +25,8 @@ import {
   Vector3,
   Vector4,
 } from "three";
-import { SHIP_COLOR, type FlightPlan, type FlightWorld } from "../solarChart.ts";
+import type { FlightPlan, FlightWorld } from "../solarChart.ts";
+import { SHIP_COLOR, fleetSection } from "./activity.ts";
 import { atmosphere, corona, photosphere, planetMaterial, ringMaterial } from "./materials.ts";
 import { createShipyard } from "./shipyard.ts";
 import type { createSurfaceAtlas } from "./atlas.ts";
@@ -42,6 +44,8 @@ export interface Contact {
   key: string;
   text: string;
   title: string;
+  detail: string;
+  priority: number;
   color: string;
   position: Vector3;
   radius: number;
@@ -237,7 +241,15 @@ export function createSector(plan: FlightPlan, atlas: ReturnType<typeof createSu
         key: world.key,
         text: world.name,
         title: world.label,
-        color: world.tint,
+        detail: world.detail,
+        priority: !world.emphasized ? 3 : world.counts.attention ? 0 : world.counts.active ? 1 : 2,
+        color: !world.emphasized
+          ? SHIP_COLOR.offline
+          : world.counts.attention
+            ? SHIP_COLOR.waiting
+            : world.counts.active
+              ? SHIP_COLOR.working
+              : world.tint,
         position: center,
         radius,
         object: globe,
@@ -249,37 +261,73 @@ export function createSector(plan: FlightPlan, atlas: ReturnType<typeof createSu
       root.add(bases.group);
     }
     if (!detailed && plan.focus) return;
-    world.ships.forEach((ship, j) => {
-      const separation = (2 * Math.PI) / world.ships.length;
-      const a = 0.34 + j * separation + Math.min(0.5, separation * 0.22) * Math.cos(j * 2.4),
-        track = 1.77;
-      const position = center
-        .clone()
-        .addScaledVector(right, Math.cos(a) * radius * track)
-        .addScaledVector(forward, Math.sin(a) * radius * track)
-        .addScaledVector(UP, (0.15 + Math.sin(a + 0.4) * 0.26) * radius);
-      const vessel = yard.make(ship.status);
-      vessel.position.copy(position);
-      vessel.scale.setScalar(radius * (detailed ? 0.23 : 0.12) * (1 - 0.11 * (j % 3)));
-      const tangent = right
-        .clone()
-        .multiplyScalar(-Math.sin(a))
-        .addScaledVector(forward, Math.cos(a));
-      vessel.rotation.order = "YXZ";
-      vessel.rotation.y = Math.atan2(tangent.x, tangent.z);
-      vessel.rotation.z = 0.17 * Math.cos(a + 0.3);
-      root.add(vessel);
-      if (detailed)
-        contacts.push({
-          key: ship.key,
-          text: ship.title,
-          title: ship.title,
-          color: SHIP_COLOR[ship.status],
-          position,
-          radius: radius * 0.19,
-          object: vessel,
-        });
-    });
+    const orbitalAxis = forward.clone().multiplyScalar(0.82).addScaledVector(UP, -0.57).normalize();
+    const orbitPlane = new Matrix4().makeBasis(
+      right,
+      orbitalAxis.clone().cross(right),
+      orbitalAxis,
+    );
+    const bands = [
+      { section: "attention", status: "waiting", radius: 1.44, phase: -0.66 },
+      { section: "active", status: "working", radius: 1.82, phase: 2.85 },
+      { section: "other", status: "docked", radius: 2.17, phase: 0.58 },
+    ] as const;
+    for (const [priority, band] of bands.entries()) {
+      const ships = world.ships.filter((ship) => fleetSection(ship.status) === band.section);
+      if (!ships.length) continue;
+      const track = band.radius + (world.ringed ? 0.32 : 0);
+      if (detailed) {
+        const color = SHIP_COLOR[band.status];
+        const material =
+          band.section === "other"
+            ? new LineDashedMaterial({
+                color,
+                transparent: true,
+                opacity: 0.34,
+                dashSize: 0.035,
+                gapSize: 0.024,
+                depthWrite: false,
+              })
+            : new LineBasicMaterial({ color, transparent: true, opacity: 0.42, depthWrite: false });
+        const path = new LineLoop(circle, keep(material));
+        if (band.section === "other") path.computeLineDistances();
+        path.position.copy(center);
+        path.quaternion.setFromRotationMatrix(orbitPlane);
+        path.scale.setScalar(radius * track);
+        root.add(path);
+      }
+      ships.forEach((ship, j) => {
+        const a = band.phase + j * ((2 * Math.PI) / ships.length);
+        const position = center
+          .clone()
+          .addScaledVector(right, Math.cos(a) * radius * track)
+          .addScaledVector(orbitalAxis, Math.sin(a) * radius * track);
+        const vessel = yard.make(ship.status);
+        vessel.position.copy(position);
+        vessel.scale.setScalar(radius * (detailed ? 0.27 : 0.12) * (1 - 0.07 * (j % 3)));
+        const tangent = right
+          .clone()
+          .multiplyScalar(-Math.sin(a))
+          .addScaledVector(orbitalAxis, Math.cos(a));
+        vessel.rotation.order = "YXZ";
+        vessel.rotation.y = Math.atan2(tangent.x, tangent.z);
+        vessel.rotation.x = -Math.asin(tangent.y);
+        vessel.rotation.z = 0.17 * Math.cos(a + 0.3);
+        root.add(vessel);
+        if (detailed)
+          contacts.push({
+            key: ship.key,
+            text: ship.title,
+            title: ship.title,
+            detail: ship.detail,
+            priority,
+            color: SHIP_COLOR[ship.status],
+            position,
+            radius: radius * 0.19,
+            object: vessel,
+          });
+      });
+    }
   });
   const rnd = random(751),
     rocks = new InstancedMesh(

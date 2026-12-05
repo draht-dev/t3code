@@ -241,11 +241,7 @@ export function SolarSystemScreen({ route }: StaticScreenProps<Params>) {
                   )}
                 </>
               ) : null}
-              <FleetRoster
-                planets={focus ? [focus] : planets}
-                searchable={!mapOpen}
-                onSelect={openShip}
-              />
+              {!mapOpen && <FleetRoster planets={focus ? [focus] : planets} onSelect={openShip} />}
             </>
           )}
         </ScreenScrollView>

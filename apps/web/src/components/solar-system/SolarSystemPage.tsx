@@ -21,6 +21,7 @@ import { useState } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
+import { cn } from "~/lib/utils";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { workspaceAreaProps } from "~/lib/workspaceFocus";
 import {
@@ -57,7 +58,7 @@ export function SolarSystemPage() {
   const mapOpen = search.view === "map";
   const sector = solarSector(planets, page);
   const scopedPlanets = focus ? [focus] : planets;
-  const sections = fleetRoster(scopedPlanets, mapOpen ? "" : query);
+  const sections = mapOpen ? [] : fleetRoster(scopedPlanets, query);
   const selectPlanet = (planet: string | null) =>
     void navigate({
       to: "/solar-system",
@@ -91,26 +92,36 @@ export function SolarSystemPage() {
         </Button>
       </WorkspacePageHeader>
       <main className="@container min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 @lg:px-8 @lg:py-8">
+        <div
+          className={cn(
+            "mx-auto flex flex-col gap-6 px-4 py-6 @lg:px-8 @lg:py-8",
+            mapOpen ? "max-w-7xl" : "max-w-5xl",
+          )}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="min-w-0 text-2xl font-semibold tracking-tight">
               {mapOpen ? gt`Orbital chart` : gt`Fleet overview`}
             </h2>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               {planets.length > 0 && (
-                <Select value={focus?.key ?? ""} onValueChange={(key) => selectPlanet(key || null)}>
-                  <SelectTrigger aria-label={gt`Project scope`} size="sm">
-                    <span className="max-w-48 truncate">{focus?.name ?? gt`All projects`}</span>
-                  </SelectTrigger>
-                  <SelectPopup>
-                    <SelectItem value="">{gt`All projects`}</SelectItem>
-                    {planets.map((planet) => (
-                      <SelectItem key={planet.key} value={planet.key}>
-                        {planet.name}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
+                <div className="min-w-0">
+                  <Select
+                    value={focus?.key ?? ""}
+                    onValueChange={(key) => selectPlanet(key || null)}
+                  >
+                    <SelectTrigger aria-label={gt`Project scope`} size="sm">
+                      <span className="max-w-48 truncate">{focus?.name ?? gt`All projects`}</span>
+                    </SelectTrigger>
+                    <SelectPopup>
+                      <SelectItem value="">{gt`All projects`}</SelectItem>
+                      {planets.map((planet) => (
+                        <SelectItem key={planet.key} value={planet.key}>
+                          {planet.name}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </div>
               )}
               {mapOpen && ready && planets.length > 0 && (
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
@@ -185,7 +196,7 @@ export function SolarSystemPage() {
                   className="text-sm text-muted-foreground"
                 >{gt`No matching sessions.`}</p>
               ) : (
-                <FleetRoster sections={sections} onSelect={setSelected} />
+                !mapOpen && <FleetRoster sections={sections} onSelect={setSelected} />
               )}
             </>
           )}

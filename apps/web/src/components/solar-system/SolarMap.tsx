@@ -1,11 +1,17 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { solarChart } from "@t3tools/client-runtime/solar-chart";
+import {
+  ORBIT_FILTERS,
+  orbitScopeCounts,
+  solarChart,
+  type OrbitFilter,
+} from "@t3tools/client-runtime/solar-chart";
 import type { SolarViewer } from "@t3tools/client-runtime/solar-viewer";
 import type { FleetShip, SolarPlanet } from "@t3tools/client-runtime/solar-system";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import {
   ArrowLeftIcon,
-  CrosshairIcon,
+  OrbitIcon,
+  FocusIcon,
   MaximizeIcon,
   MinimizeIcon,
   MinusIcon,
@@ -13,7 +19,9 @@ import {
   RotateCwIcon,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
+import { OrbitDirectory } from "./OrbitDirectory";
 
 const loadViewer = () => import("@t3tools/client-runtime/solar-viewer");
 
@@ -34,6 +42,8 @@ export function SolarMap({
   onShip: (ship: FleetShip) => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
+  const [filter, setFilter] = useState<OrbitFilter>("sessions");
   const stage = useRef<HTMLElement>(null);
   const fullscreen = useSyncExternalStore(
     subscribeFullScreen,
@@ -49,17 +59,24 @@ export function SolarMap({
   const host = useRef<HTMLDivElement>(null),
     viewer = useRef<SolarViewer | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const plan = solarChart(sector, focus, (name) => gt`Zoom into ${{ name }}`);
+  const plan = solarChart(sector, focus, (name) => gt`Zoom into ${{ name }}`, {
+    filter,
+    resolve: m,
+  });
+  const counts = orbitScopeCounts(plan);
+  const openShip = (ship: FleetShip) => {
+    if (document.fullscreenElement === stage.current && stage.current) {
+      void document
+        .exitFullscreen()
+        .catch(() => undefined)
+        .then(() => onShip(ship));
+    } else onShip(ship);
+  };
   const sync = useEffectEvent(() => viewer.current?.update(plan));
   const select = useEffectEvent((key: string) => {
     const ship = focus?.ships.find((s) => scopedThreadKey(s.ref) === key);
     if (ship) {
-      if (document.fullscreenElement === stage.current && stage.current) {
-        void document
-          .exitFullscreen()
-          .catch(() => undefined)
-          .then(() => onShip(ship));
-      } else onShip(ship);
+      openShip(ship);
       return;
     }
     const planet = sector.find((p) => p.key === key);
@@ -91,41 +108,118 @@ export function SolarMap({
   }, [plan]);
   const controls = [
     { label: gt`Rotate view`, icon: RotateCwIcon, action: "rotate" },
-    { label: gt`Zoom in`, icon: PlusIcon, action: "in" },
     { label: gt`Zoom out`, icon: MinusIcon, action: "out" },
+    { label: gt`Zoom in`, icon: PlusIcon, action: "in" },
+    { label: gt`Reset view`, icon: FocusIcon, action: "reset" },
   ] as const;
+  const projects = focus?.projects
+    .slice(0, 3)
+    .map(({ project }) => project.title)
+    .join(" · ");
   return (
     <section
       ref={stage}
       data-solar-stage
-      className="relative isolate min-w-0 overflow-hidden rounded-lg border border-orbit-signal/15 bg-orbit-deep text-white/95"
       aria-label={gt`Orbital chart`}
+      className={cn(
+        "flex flex-col overflow-hidden rounded-xl border border-white/10 bg-orbit-deep text-white shadow-sm",
+        full && "h-full rounded-none",
+      )}
     >
-      <div
-        ref={host}
-        className={full ? "h-full w-full" : "aspect-[1.54] max-h-[28rem] w-full min-w-0"}
-      />
-      {unavailable ? (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center text-sm text-white/80">{gt`3D is unavailable on this browser`}</div>
-      ) : null}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-4 bg-linear-to-b from-black/60 to-transparent px-3 py-2.5 @lg:px-4">
-        <span className="flex items-center gap-2 font-mono text-3xs tracking-widest text-orbit-signal/85 uppercase">
-          <CrosshairIcon className="size-3.5 text-orbit-signal" />
-          {focus ? gt`Planet orbit` : gt`System overview`}
-          {full && focus ? (
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5 @lg:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {focus ? (
             <Button
-              className="pointer-events-auto"
               variant="overlay"
-              size="compact"
+              size="icon-sm"
               aria-label={gt`System overview`}
+              title={gt`System overview`}
               onClick={() => onFocus(null)}
             >
               <ArrowLeftIcon />
-              {focus.name}
             </Button>
-          ) : null}
-        </span>
-        <div className="pointer-events-auto flex gap-1">
+          ) : (
+            <OrbitIcon aria-hidden className="size-4 text-orbit-signal" />
+          )}
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold">{focus?.name ?? gt`System overview`}</h3>
+            {focus && focus.group && (
+              <div className="max-w-64 truncate text-xs text-orbit-signal/70">
+                {projects}
+                {focus.projects.length > 3 && ` +${focus.projects.length - 3}`}
+              </div>
+            )}
+          </div>
+        </div>
+        <div
+          role="group"
+          aria-label={gt`Filter sessions`}
+          className="flex max-w-full flex-wrap gap-1"
+        >
+          {ORBIT_FILTERS.map(({ key, label }) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={key === filter}
+              onClick={() => setFilter(key)}
+              className="flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs text-white/65 outline-none hover:bg-white/7 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-orbit-signal aria-pressed:border-white/15 aria-pressed:bg-white/9 aria-pressed:text-white"
+            >
+              {key !== "sessions" && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    key === "attention" ? "bg-orbit-attention" : "bg-orbit-active",
+                  )}
+                />
+              )}
+              {m(label)}
+              <span className="font-mono tabular-nums">{counts[key]}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+      <div
+        className={cn(
+          "grid min-h-0 @3xl:grid-cols-[minmax(0,1fr)_14.5rem]",
+          full && "flex-1 grid-rows-[minmax(0,1fr)_minmax(0,30%)] @3xl:grid-rows-1",
+        )}
+      >
+        <div
+          className={cn(
+            "relative min-h-0 min-w-0",
+            full ? "h-full" : "h-72 @lg:h-[clamp(23rem,54vh,38rem)]",
+          )}
+        >
+          {unavailable ? (
+            <p
+              role="status"
+              className="grid h-full place-items-center px-4 text-center text-sm text-orbit-signal"
+            >{gt`3D is unavailable on this browser`}</p>
+          ) : (
+            <div ref={host} className="h-full w-full" />
+          )}
+        </div>
+        <div
+          className={cn(
+            "grid min-h-0 max-h-72",
+            !full && "@3xl:max-h-[clamp(23rem,54vh,38rem)]",
+            full && "@3xl:max-h-none",
+          )}
+        >
+          <OrbitDirectory
+            key={focus?.key ?? ""}
+            plan={plan}
+            focus={focus}
+            filter={filter}
+            onFocus={onFocus}
+            onShip={openShip}
+          />
+        </div>
+      </div>
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-2">
+        <span className="text-xs text-white/60">{gt`Drag to orbit · Pinch or scroll to zoom`}</span>
+        <div className="flex items-center gap-1">
           {controls.map(({ label, icon: Icon, action }) => (
             <Button
               key={action}
@@ -139,7 +233,7 @@ export function SolarMap({
               <Icon />
             </Button>
           ))}
-          {fullscreen !== "none" ? (
+          {fullscreen !== "none" && (
             <Button
               size="icon-sm"
               variant="overlay"
@@ -154,17 +248,9 @@ export function SolarMap({
             >
               {full ? <MinimizeIcon /> : <MaximizeIcon />}
             </Button>
-          ) : null}
+          )}
         </div>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-linear-to-t from-black/70 to-transparent px-4 py-3 text-xs text-white/85">
-        <span>
-          {focus
-            ? gt`Each ship opens its agent thread.`
-            : gt`Select a planet to inspect its fleet.`}
-        </span>
-        <span className="text-3xs text-orbit-signal/75">{gt`Drag to orbit · Pinch or scroll to zoom`}</span>
-      </div>
+      </footer>
     </section>
   );
 }

@@ -22288,12 +22288,9 @@
   "f6a1c2810b49c54d": "Nombre del planeta",
   "8a1e56e027927a8e": "Desagrupar proyectos",
   "aee3bf37b9e9c52d": "Mapa orbital",
-  "46a09c5b1e2f22a3": "Órbita del planeta",
   "6d00f552ef2ea348": "Vista del sistema",
   "cc1fa2feb256d07f": "Girar vista",
   "3a392e5731d8b35a": ["Acercarse a ", ["name"]],
-  "65a63ffad2d0925a": "Cada nave abre el hilo de su agente.",
-  "bb7d81658b212910": "Selecciona un planeta para ver su flota.",
   "b800384630d72b5c": "Sector anterior",
   "81d6c44486db8d0b": ["Sector ", ["page"], " de ", ["total"]],
   "4aa969b7f4c10179": "Sector siguiente",
@@ -22321,5 +22318,8 @@
   "e6e80a244b9aea2f": "Cerrar chat",
   "a9346ae6fb2973e6": "Sesiones",
   "e2ce85ed9b4ef7b3": "Vista general de la flota",
-  "c44cf33866457a30": "Añade un proyecto para ver aquí sus sesiones."
+  "c44cf33866457a30": "Añade un proyecto para ver aquí sus sesiones.",
+  "ce47b8055d21edf2": "Planetas",
+  "addc7f3b72bc48c6": "Restablecer vista",
+  "e523781c6c5812a5": "Filtrar sesiones"
 }

@@ -2,6 +2,7 @@ import { EnvironmentId, ProjectId, RunId, RuntimeRequestId, ThreadId } from "@t3
 import { expect, it } from "vite-plus/test";
 import { scopedThreadKey } from "./environment/scoped.ts";
 import { solarChart, solarSector } from "./solarChart.ts";
+import { placeOrbitLabel } from "./solar/labelLayout.ts";
 import { buildSolarSystem, fleetNeighbors, fleetRoster, savePlanetGroup } from "./solarSystem.ts";
 import { presentThreadShell, scopeProject } from "./state/models.ts";
 import { v2Now, v2Project, v2ThreadShell } from "./state/orchestrationV2TestFixtures.ts";
@@ -184,6 +185,40 @@ it("keeps big systems navigable without drawing an unbounded scene", () => {
   expect(ships.map((s) => s.key)).toEqual(
     focus.ships.slice(0, ships.length).map((ship) => scopedThreadKey(ship.ref)),
   );
+});
+
+it("reports the whole planet's fleet and filters contacts before the drawing limit", () => {
+  const env = EnvironmentId.make("local");
+  const planet = scopeProject(env, v2Project);
+  const shells = Array.from({ length: 19 }, (_, i) =>
+    presentThreadShell(env, {
+      ...v2ThreadShell,
+      id: ThreadId.make(`survey-${i}`),
+      title: `Survey ${i}`,
+      ...(i < 15 ? { status: "running" as const, latestRunId: RunId.make(`r${i}`) } : {}),
+    }),
+  );
+  const planets = buildSolarSystem(
+    [planet],
+    shells.map((shell, i) => ({ ...shell, hasPendingApprovals: i < 13 })),
+    [],
+  );
+  const label = (name: string) => name;
+  const overview = solarChart(planets, null, label);
+  const focused = solarChart(planets, planets[0]!, label, { filter: "active" });
+  expect(overview.worlds[0]?.counts).toEqual({ sessions: 19, attention: 13, active: 2 });
+  expect(overview.worlds[0]?.ships).toHaveLength(2);
+  expect(focused.worlds[0]?.ships.map((ship) => ship.title)).toEqual(["Survey 13", "Survey 14"]);
+  expect(focused.worlds[0]?.ships[0]?.detail).toBe("Working");
+});
+
+it("keeps contact labels inside the chart and leaves a gap between nearby sessions", () => {
+  const viewport = { width: 310, height: 190 };
+  const first = placeOrbitLabel(20, 92, 12, 100, 36, viewport, [])!;
+  const second = placeOrbitLabel(24, 95, 10, 100, 36, viewport, [first])!;
+  expect(first.x).toBeGreaterThanOrEqual(0);
+  expect(second.y + second.height).toBeLessThan(first.y);
+  expect(placeOrbitLabel(24, 95, 10, 100, 36, viewport, [{ x: 0, y: 0, ...viewport }])).toBeNull();
 });
 
 it("moves just the chosen projects, keeps absent memberships, and releases projects when ungrouped", () => {

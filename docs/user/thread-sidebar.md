@@ -54,7 +54,9 @@ Open **Agent fleet** from the sidebar or command palette. On mobile, use the com
 
 Select a session to chat or answer a request in the fleet. Use **Previous session** and **Next session** to switch conversations. Each session keeps its own draft. Close the chat to return to the same fleet view.
 
-Open **Orbital chart** to explore projects as planets. **Group projects** puts several projects on one planet on this device. Select a planet to see its fleet, or a ship to open its chat. **Edit planet → Ungroup projects** gives the projects separate planets again.
+Open **Orbital chart** to see how work is distributed across projects. Choose **Needs you** or **Active** to highlight the planets with matching sessions. Select a planet to inspect its ships and their status. Select a ship or pick a session from the list to open its chat, including ships on the far side of the planet. **Reset view** restores the camera.
+
+**Group projects** puts several projects on one planet on this device. **Edit planet → Ungroup projects** gives them separate planets again.
 
 ## Settle, snooze, and archive
 

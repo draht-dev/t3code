@@ -1,13 +1,23 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { solarChart } from "@t3tools/client-runtime/solar-chart";
+import {
+  ORBIT_FILTERS,
+  orbitDirectoryWorlds,
+  orbitScopeCounts,
+  orbitSummary,
+  solarChart,
+  type OrbitFilter,
+} from "@t3tools/client-runtime/solar-chart";
 import type { FleetShip, SolarPlanet } from "@t3tools/client-runtime/solar-system";
 import script from "@t3tools/mobile-solar-scene";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 import { AppText } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
+import { NavigationRow } from "../../components/ui/NavigationRow";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import { FleetRoster } from "./FleetRoster";
 
 function sceneDocument() {
   return {
@@ -22,13 +32,20 @@ export function PlanetChart({
 }: {
   planets: SolarPlanet[];
   focus: SolarPlanet | null;
-  onPlanet: (key: string) => void;
+  onPlanet: (key: string | null) => void;
   onShip: (ship: FleetShip) => void;
 }) {
   const gt = useGT(),
     web = useRef<WebView<object>>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
-  const plan = solarChart(planets, focus, (name) => gt`Zoom into ${{ name }}`);
+  const m = useMessages();
+  const [filter, setFilter] = useState<OrbitFilter>("sessions");
+  const plan = solarChart(planets, focus, (name) => gt`Zoom into ${{ name }}`, {
+    filter,
+    resolve: m,
+  });
+  const counts = orbitScopeCounts(plan);
+  const worlds = orbitDirectoryWorlds(plan);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- send bounded display data into the existing WebGL document, without reloading it or resetting its camera
   useEffect(() => {
     if (status === "ready")
@@ -40,9 +57,26 @@ export function PlanetChart({
     { label: gt`Rotate view`, action: "rotate" },
     { label: gt`Zoom in`, action: "in" },
     { label: gt`Zoom out`, action: "out" },
+    { label: gt`Reset view`, action: "reset" },
   ] as const;
   return (
-    <View className="gap-2">
+    <View className="gap-3">
+      {focus && (
+        <Button
+          size="compact"
+          icon="chevron.left"
+          label={gt`System overview`}
+          onPress={() => onPlanet(null)}
+        />
+      )}
+      <SegmentedControl
+        selected={filter}
+        onSelect={setFilter}
+        options={ORBIT_FILTERS.map(({ key, label }) => ({
+          value: key,
+          label: `${m(label)} ${counts[key]}`,
+        }))}
+      />
       <View className="aspect-[1.54] w-full overflow-hidden rounded-2xl bg-black">
         {status === "unavailable" ? (
           <View className="flex-1 items-center justify-center px-4">
@@ -89,6 +123,40 @@ export function PlanetChart({
           />
         ))}
       </View>
+      {focus ? (
+        <FleetRoster
+          key={focus.key}
+          planets={[focus]}
+          filter={filter}
+          searchable={focus.ships.length > 6}
+          onSelect={onShip}
+        />
+      ) : (
+        <View className="gap-2">
+          <AppText
+            accessibilityRole="header"
+            className="font-t3-medium text-lg"
+          >{gt`Planets`}</AppText>
+          {worlds.length ? (
+            <View className="overflow-hidden rounded-2xl">
+              {worlds.map((world) => (
+                <NavigationRow
+                  key={world.key}
+                  title={world.name}
+                  subtitle={orbitSummary(world.counts, m, true)}
+                  onPress={() => onPlanet(world.key)}
+                />
+              ))}
+            </View>
+          ) : (
+            <AppText className="text-foreground-muted">
+              {filter === "attention"
+                ? gt`No sessions need your attention.`
+                : gt`No sessions are working.`}
+            </AppText>
+          )}
+        </View>
+      )}
     </View>
   );
 }

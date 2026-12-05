@@ -39,15 +39,27 @@ export function createSurfaceAtlas(renderer: WebGLRenderer) {
       ground*=.52+.76*micro+.25*relief;
       ground=mix(ground,vec3(.46,.51,.51),smoothstep(.57,.72,h+.052*relief));
       vec3 base=mix(mix(ocean,ground,land),vec3(.69,.78,.80)*(.53+.65*micro),ice);
+      float shelf=smoothstep(.425,.47,h)*(1.-smoothstep(.471,.495,h));
+      base+=vec3(.025,.112,.107)*shelf*(1.-ice)*(.45+.55*relief);
+      float ridge=pow(relief,5.)*smoothstep(.515,.65,h);
+      base+=vec3(.15,.115,.074)*ridge*land*(1.-ice);
       vec3 wind=vec3(warp,fbm(n*2.7+uSeed),fbm(n.zxy*3.6+uSeed+2.));
       vec3 weather=n*6.8+wind*3.8+vec3(uSeed,0.,1.);
       float clouds=fbm(weather+vec3(.8*wind.y,1.6*wind.z,0.));
       float filaments=fbm(weather*vec3(3.3,9.,5.)+3.*wind);
       float cloud=smoothstep(.50,.705,clouds+.079*(filaments-.5))*(.30+.83*filaments);
       if(uGas){
-        float jets=n.y+(.04*warp+.035*micro)*sin(9.*n.x+4.*n.z);
-        float bands=.5+.5*sin(jets*63.+6.*warp);
-        base=mix(uTint*.20+vec3(.042,.035,.028),uTint*.86+vec3(.22,.15,.10),smoothstep(.10,.91,bands));
+        float shear=fbm(vec3(n.x*6.,n.y*18.,n.z*6.)+wind);
+        float jets=n.y+.058*sin(6.*n.x+4.*n.z+warp*5.)+.085*(shear-.5);
+        float belts=.5+.5*sin(jets*29.+4.*warp);
+        float ribbons=.5+.5*sin(jets*97.+14.*warp+6.*filaments);
+        float bands=smoothstep(.15,.83,.68*belts+.22*ribbons+.10*shear);
+        base=mix(uTint*.30+vec3(.093,.084,.071),uTint*.76+vec3(.31,.22,.17),bands);
+        vec3 stormCenter=normalize(vec3(cos(uSeed),-.24,sin(uSeed)));
+        vec2 storm=vec2(dot(n,vec3(-sin(uSeed),0.,cos(uSeed)))*1.7,(n.y-stormCenter.y)*4.7);
+        float eye=length(storm);
+        float swirl=.5+.5*sin(26.*eye-2.*atan(storm.y,storm.x)+4.*warp);
+        base=mix(base,uTint*.52+vec3(.31,.17,.10)*(.45+swirl),(1.-smoothstep(.12,.72,eye))*max(0.,dot(n,stormCenter)));
         base*=.69+.67*micro;cloud*=.38;land=1.;
       }
       float hubs=smoothstep(.57,.81,noise3(n*243.+uSeed))*smoothstep(.40,.58,micro);

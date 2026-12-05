@@ -6,8 +6,11 @@ test(
   "The fleet separates active work from decisions and keeps replies and drafts with their sessions",
   WEB,
   async ({ t3, app, browser, screen }) => {
+    await browser.setViewport({ width: 1440, height: 900 });
     const atlas = await t3.project("Atlas");
     const relay = await t3.project("Relay");
+    await t3.project("Kepler");
+    await t3.project("Vega");
     const scout = await t3.thread({
       project: atlas,
       title: "Survey landing sites",
@@ -41,6 +44,29 @@ test(
     await expect(needs.getByRole("button", /Calibrate antenna.*Needs your input/)).toBeVisible();
     await expect(active.getByRole("button", /Scan the sector/)).toBeVisible();
     await app.screenshot("fleet-overview");
+
+    await screen.getByRole("button", "Orbital chart", { exact: true }).tap();
+    const chart = screen.getByRole("region", "Orbital chart", { exact: true });
+    const planets = chart.getByRole("complementary", "Planets");
+    await browser.locator('[data-solar-ready="true"] canvas').waitFor();
+    await app.screenshot("orbital-system");
+    await browser.setViewport({ width: 390, height: 844 });
+    await chart
+      .getByRole("group", "Filter sessions")
+      .getByRole("button", /Needs you\s*1/)
+      .tap();
+    await expect(planets.getByRole("button", /Atlas/)).toHaveCount(0);
+    await planets.getByRole("button", /Relay/).tap();
+    await browser.locator('[data-solar-ready="true"] canvas').waitFor();
+    await chart.getByRole("button", "Calibrate antenna", { exact: true }).tap();
+    await screen
+      .getByRole("dialog")
+      .getByRole("heading", "Calibrate antenna", { exact: true })
+      .waitFor();
+    await screen.getByRole("button", "Close chat").tap();
+    await chart.getByRole("button", "System overview", { exact: true }).tap();
+    await browser.setViewport({ width: 1440, height: 900 });
+    await screen.getByRole("button", "Sessions", { exact: true }).tap();
 
     await quiet.getByRole("button", /Survey landing sites/).tap();
     const chat = screen.getByRole("dialog");
@@ -88,6 +114,10 @@ test(
     await browser.reload();
     await browser.locator('[data-solar-ready="true"] canvas').waitFor();
     await screen.getByRole("button", "Open full screen").tap();
+    await chart.getByRole("button", "Zoom in", { exact: true }).tap();
+    await chart.getByRole("button", "Reset view", { exact: true }).tap();
+    await browser.locator('[data-solar-ready="true"] canvas').waitFor();
+    await app.screenshot("planet-orbit");
     await screen.getByRole("button", "Scan the sector", { exact: true }).tap();
     await chat.getByRole("heading", "Scan the sector", { exact: true }).waitFor();
     await browser.keyboard.press("Escape");

@@ -22152,12 +22152,9 @@
   "f6a1c2810b49c54d": "Planetens namn",
   "8a1e56e027927a8e": "Dela upp projekten",
   "aee3bf37b9e9c52d": "Omloppskarta",
-  "46a09c5b1e2f22a3": "Planetens omloppsbana",
   "6d00f552ef2ea348": "Systemöversikt",
   "cc1fa2feb256d07f": "Rotera vyn",
   "3a392e5731d8b35a": ["Zooma in på ", ["name"]],
-  "65a63ffad2d0925a": "Varje skepp öppnar sin agenttråd.",
-  "bb7d81658b212910": "Välj en planet för att se dess flotta.",
   "b800384630d72b5c": "Föregående sektor",
   "81d6c44486db8d0b": ["Sektor ", ["page"], " av ", ["total"]],
   "4aa969b7f4c10179": "Nästa sektor",
@@ -22185,5 +22182,8 @@
   "e6e80a244b9aea2f": "Stäng chatten",
   "a9346ae6fb2973e6": "Sessioner",
   "e2ce85ed9b4ef7b3": "Flottöversikt",
-  "c44cf33866457a30": "Lägg till ett projekt för att se dess sessioner här."
+  "c44cf33866457a30": "Lägg till ett projekt för att se dess sessioner här.",
+  "ce47b8055d21edf2": "Planeter",
+  "addc7f3b72bc48c6": "Återställ vyn",
+  "e523781c6c5812a5": "Filtrera sessioner"
 }
