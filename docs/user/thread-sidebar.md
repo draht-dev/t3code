@@ -49,6 +49,16 @@ On web and desktop, drag a thread in **Active** to change its position. When a t
 
 Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works).
 
+### Manage sessions in the agent fleet
+
+Open **Agent fleet** from the sidebar or command palette. On mobile, use the command palette or find **Agent fleet** under **Agents** in Settings. **Needs you** brings together approvals, questions, guest requests, plans ready for review, and new failures across your projects. **Active** shows ongoing work, including agents waiting for delegated work. Search for a session or narrow the roster to a project.
+
+Select a session to chat or answer a request in the fleet. Use **Previous session** and **Next session** to switch conversations. Each session keeps its own draft. Close the chat to return to the same fleet view.
+
+Open **Orbital chart** to see how work is distributed across projects. Choose **Needs you** or **Active** to highlight the planets with matching sessions. Select a planet to inspect its ships and their status. Select a ship or pick a session from the list to open its chat, including ships on the far side of the planet. **Reset view** restores the camera.
+
+**Group projects** puts several projects on one planet on this device. **Edit planet → Ungroup projects** gives them separate planets again.
+
 ## Settle, snooze, and archive
 
 | Action      | When to use          | Effect                                                                                                                                         |

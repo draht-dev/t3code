@@ -372,6 +372,13 @@ export function CommandPalette(props: {
         run: () => openSettings(navigation, "SettingsEnvironments"),
       },
       {
+        key: "agentFleet",
+        kind: "action",
+        title: gt`Agent fleet`,
+        searchTerms: ["solar system", "fleet", "sessions", "agents", "planets"],
+        run: () => navigation.navigate("SolarSystem"),
+      },
+      {
         key: "scheduledTasks",
         kind: "action",
         title: gt`Scheduled tasks`,

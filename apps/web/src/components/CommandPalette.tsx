@@ -66,6 +66,7 @@ import {
   ArrowLeftIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
+  LayersIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -1934,6 +1935,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:solar-system",
+    searchTerms: ["solar system", "space", "planet", "cluster", "fleet", "agents", "projects"],
+    title: gt`Open agent fleet`,
+    icon: <LayersIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/solar-system" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

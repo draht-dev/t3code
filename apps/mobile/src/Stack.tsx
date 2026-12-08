@@ -146,6 +146,8 @@ import { SettingsProjectGroupingRouteScreen } from "./features/settings/Settings
 import { SettingsProjectOverviewRouteScreen } from "./features/settings/SettingsProjectOverviewRouteScreen";
 import { UsageLimitAccountScreen } from "./features/usage/UsageLimitsPooled";
 import { UsageRouteScreen } from "./features/usage/UsageRouteScreen";
+import { SolarSystemScreen } from "./features/solar-system/SolarSystemScreen";
+import { FleetChatSheet } from "./features/solar-system/FleetChatSheet";
 import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScreen";
 import { WorkflowStepSheet } from "./features/workflows/WorkflowStepSheet";
 import { SettingsAboutRouteScreen } from "./features/settings/SettingsAboutRouteScreen";
@@ -799,6 +801,15 @@ const RootStackConfig = createWorkspaceStackNavigator({
     ThreadQueue: createNativeStackScreen({
       screen: ThreadQueueSheet,
       options: sheetRoute({ detent: 0.65, androidMaxDetent: 0.95 }),
+    }),
+    SolarSystem: createNativeStackScreen({
+      screen: SolarSystemScreen,
+      options: pageRoute(),
+      linking: "solar-system",
+    }),
+    FleetChat: createNativeStackScreen({
+      screen: FleetChatSheet,
+      options: sheetRoute({ detent: 0.9, android: "fullScreen", itemStyle: "editor" }),
     }),
     WorkflowRun: createNativeStackScreen({
       screen: WorkflowRunRouteScreen,
