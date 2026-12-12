@@ -1,3 +1,5 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as Effect from "effect/Effect";
 import { describe } from "@effect/vitest";
 
 import { DrahtOrchestratorReplayHarness } from "../Adapters/DrahtAdapterV2.testkit.ts";
@@ -5,6 +7,8 @@ import { itRunsReplayFixtures, runReplayFixture } from "./ProviderReplayFixtures
 
 describe("Draht replay fixtures", () => {
   itRunsReplayFixtures("draht", (input) =>
-    runReplayFixture({ ...input, harness: DrahtOrchestratorReplayHarness }),
+    runReplayFixture({ ...input, harness: DrahtOrchestratorReplayHarness }).pipe(
+      Effect.provide(NodeCrypto.layerSecureRandom),
+    ),
   );
 });

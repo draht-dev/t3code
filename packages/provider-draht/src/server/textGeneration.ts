@@ -83,12 +83,10 @@ export const makeDrahtTextGeneration = Effect.fn("makeDrahtTextGeneration")(func
       }
 
       yield* connection.request({ type: "prompt", message: prompt });
-      yield* Effect.gen(function* () {
-        while (true) {
-          const event = yield* Queue.take(connection.events);
-          if (event["type"] === "agent_settled") return;
-        }
-      });
+      while (true) {
+        const event = yield* Queue.take(connection.events);
+        if (event["type"] === "agent_settled") break;
+      }
       const data = yield* connection.request({ type: "get_last_assistant_text" });
       const text =
         typeof data === "object" &&
