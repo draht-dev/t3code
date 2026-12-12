@@ -725,20 +725,20 @@
   "a7795d3f8e482c38": ["Quitar ", ["title"], " de resueltos"],
   "768276567a03861e": "Resolver",
   "aad5a5d9845ece1b": ["Resolver ", ["title"]],
-  "ab1555e69ea98628": "Nuevo hilo en la rama",
-  "646a8bc95b317f8c": "Copiar hilo",
-  "90b4f7b247511d54": "Copiar ID del hilo",
-  "37217296b2d03faf": "Mover a un proyecto…",
+  "675a7f43fe2f3eea": "Renombrar",
   "08a29ac62ed7b44d": "Desfijar",
   "a0e3354bdf2fe7d5": "Fijar",
   "662e3aee2fab6995": "Resolución automática",
   "b342eb56e62beedd": "Según los ajustes",
   "14d96e3d6fdce978": "Nunca",
-  "675a7f43fe2f3eea": "Renombrar",
+  "9d28d58651b90271": "Marcar como no leído",
   "3c857a9759c68dc6": "Regenerando…",
   "a63790d180d14271": "Regenerar título",
-  "9d28d58651b90271": "Marcar como no leído",
+  "37217296b2d03faf": "Mover a un proyecto…",
   "be9c6f9e4e9bd781": "Convertir en proyecto",
+  "ab1555e69ea98628": "Nuevo hilo en la rama",
+  "646a8bc95b317f8c": "Copiar hilo",
+  "90b4f7b247511d54": "Copiar ID del hilo",
   "b4ed06cfd051c3f4": "Reactivar hilo",
   "4155b76a259950e4": ["Resolver (", ["count"], ")"],
   "6b3182e820b112bf": ["Quitar de resueltos (", ["count"], ")"],
@@ -1086,10 +1086,12 @@
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
   "72676bb6ee0259c2": "Estado",
   "b41dac24853bef0c": "Participación",
+  "5ca269bd41ae5dd4": "Proyecto",
   "bc35c6ff2b81f3f4": "Orden",
   "5e187b57c02408b8": "Issues asignadas a mí",
   "4414a8cc89aee2a4": "Filtrar por estado",
   "f2fd6e03515d9abc": "Filtrar por participación",
+  "675ace56292fd9f2": "Filtrar por proyecto",
   "7a821793d52b4864": ["Etiquetas ", ["count"]],
   "4ca6604763ab9ec4": "Asignado",
   "259ecde6f0782070": "Ordenar issues",
@@ -1438,7 +1440,6 @@
   "a64c7bd52cb72534": "Borradores",
   "b5d62a74089a2228": "Revisiones",
   "14a6a3829120a098": "Comprobaciones",
-  "5ca269bd41ae5dd4": "Proyecto",
   "34d3e322be10a349": "Restablecer filtros",
   "e81ec06986c421be": "Buscar etiquetas…",
   "b6d5f10b268ac6b6": "Todas las etiquetas",
@@ -1562,6 +1563,23 @@
   "a47b852425d1385a": "Fusionada",
   "bcdbd67c1aa33eca": "Cerrada",
   "5fff69737b24d87d": "Borrador",
+  "1957ad8996a70911": [
+    "En cola (#",
+    ["position"],
+    ", ",
+    [
+      "state",
+      "select",
+      {
+        "locked": "bloqueada",
+        "mergeable": "lista para fusionar",
+        "other": "esperando comprobaciones",
+        "queued": "en espera",
+        "unmergeable": "no se puede fusionar"
+      }
+    ],
+    ")"
+  ],
   "bcd1d2e96d012db8": "Resuelve los conflictos para fusionar",
   "3a7df0ca9bdb9d71": [
     "Fusión automática pendiente (",
@@ -1580,6 +1598,8 @@
   ],
   "4ab721c333742f36": "Fusión automática pendiente",
   "67fec35412208cff": "Comprobando la pila…",
+  "c868b348e6b2f4b0": "Quitar de la cola",
+  "817b8840be530998": "Desactivar la fusión automática",
   "1979bbf40d54e473": [
     "La ",
     [
@@ -1618,6 +1638,7 @@
     "?"
   ],
   "bea462493b01cdc4": "¿Activar la fusión automática?",
+  "a8edc9a3b31cf829": "¿Quitar de la cola?",
   "9fa1f2b28f48c18f": "¿Desactivar la fusión automática?",
   "1f0bc13704e0a537": [
     "Fusionar ",
@@ -1709,7 +1730,6 @@
     "."
   ],
   "407cf5c07f44ac11": "Activar la fusión automática",
-  "817b8840be530998": "Desactivar la fusión automática",
   "1dd41005f49e42f4": "Vuelve a conectarte para fusionar",
   "1aa5cbd1d8ce8285": "Opciones de merge",
   "17f5121169a348db": "Reintentar la búsqueda de la pila",
@@ -2628,6 +2648,7 @@
   "af6b4f3907152a1f": "Mantén juntos en la lista de hilos los hilos relacionados de una máquina, con hilos de otros proyectos y máquinas. Sus agentes pueden leer y cambiar los grupos. Actívalo en cada máquina. Crea y edita los grupos en la web o en el escritorio.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
+  "bfe8496c33b2169d": "Compactación en segundo plano",
   "6bcab932555ed08c": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "e16a9dad2a2b646f": "Conecta un entorno para probar sus betas.",
   "115808deb6cce3ae": "Beta: Comentarios de agentes",
@@ -2919,6 +2940,8 @@
   "098016eeb5240d42": "Plantilla de la clave de agrupación",
   "5984e018661f9cab": "Ventana de agrupación (segundos, 10–3600)",
   "b98c377bedb0388e": "La agrupación ejecuta la carga más reciente cuando se cierra la ventana abierta por la primera entrega. Las claves vacías se ejecutan con normalidad.",
+  "c582e63ceef6b938": "Script de control (opcional)",
+  "88ce790ab2ad728f": "Se ejecuta antes de cada ejecución programada. El agente solo empieza si termina con 0.",
   "c1f15438a2629bc7": "Activada",
   "732147fca729ea83": "Crear tarea",
   "bfea440b9c1f4c9d": "Guardar cambios",
@@ -3201,6 +3224,7 @@
   "d9de4536f5f3e2f0": "carpetas de proyecto",
   "90e1ef609e516583": "entornos vinculados",
   "ff10e831e3611536": "checkout rápido de worktrees",
+  "356b52cd742988fa": "compactación en segundo plano",
   "fcac476519a8afec": "comentarios de agentes",
   "b9048fe222bb7936": "Acerca de",
   "45f8a509e1694a73": "versión",
@@ -3221,6 +3245,7 @@
   "776b57ff6b80a04d": "Buscar ajustes",
   "a2e7c3bdcb180f43": ["Ningún ajuste coincide con «", ["query"], "»."],
   "92d06a062c5b5236": "Añadir entorno",
+  "caba0d2991f8a230": "Avanzado",
   "fe315230bfb476ef": "Modelos de transcripción",
   "5dcbe777fa8e5518": "Proveedores en la nube",
   "0fbd3d602ac34d33": "Proveedor",
@@ -3416,7 +3441,13 @@
   "a30f97d7f85ecb99": "Selected",
   "de8c535b20542f32": "Olvidar",
   "c067130b3f0daf9d": ["Olvidar ", ["title"]],
-  "4c038f36c3acf7ca": ["Método en ", ["environment"]],
+  "44efb3045fac788d": "Cancelar descarga",
+  "9915f362476c5c3d": ["Listo en ", ["environment"]],
+  "44393bcb4395f090": ["Recomendado para ", ["language"], " · ", ["size"]],
+  "fe5ad1d5661bd858": "Descargar",
+  "fafccd7fbcb05edd": ["¿Descargar ", ["size"], " y usarlo para la transcripción?"],
+  "f48e45a740513248": ["El audio se envía a través de ", ["environment"], " con su clave de API."],
+  "245c4473a9c5c88f": "Modelos",
   "7fd64dbb5d3ef423": "Proveedor en la nube",
   "bd9f90b23eb90dc2": "Usar tu propia clave de API",
   "f524249a7d244eac": "Transcribir en",
@@ -3426,6 +3457,9 @@
   "cf7b299d62d7e728": "Ya no está emparejado",
   "98bc1a76b6820fb6": "On-device transcription is not available on this device. Choose a connected environment above to transcribe with a local server model or a cloud provider.",
   "c02995cbae1365a0": "Dictation on this device needs iOS 26 or later, a supported device, and a supported language. Choose a connected environment above to transcribe on a server or cloud provider.",
+  "bc80ec6e30170e5f": "Transcripción en el dispositivo",
+  "5d91deb6e6c5cb88": "Listo",
+  "b4239818d2052662": "No disponible en este dispositivo",
   "52b49895273b823e": "Acceso al micrófono",
   "73e8f5b4ef64f915": "Permite el acceso al micrófono para grabar y ver tus micrófonos.",
   "1af77ca9175754fc": [
@@ -3434,7 +3468,9 @@
     " en Ajustes para usar la entrada de voz."
   ],
   "71ed2e273170fb9a": "Permitir acceso al micrófono",
-  "8826d571202a4a94": "Orden preferido",
+  "e88db7d860006478": "Modelos, proveedores en la nube y micrófonos",
+  "514df1d43762b1f4": "Elige un entorno en Transcribir en para gestionar sus modelos y su proveedor en la nube.",
+  "5e35e364facce359": "Micrófonos",
   "62f9788402a6a6eb": "Voice input uses the first connected microphone in this list. Tap a row to reorder it. A wired or Bluetooth microphone is added by name when detected or used; swipe left on a named microphone to forget it.",
   "4e85a11ace639888": "Detect connected microphones",
   "9eb02ae37e08e478": [
@@ -3462,7 +3498,6 @@
   "6584426816280685": "Entorno no conectado",
   "70db8b135e278033": "No se pudieron cargar las claves · Reintentar",
   "6c91097864a2f81e": "Comprobando claves de API…",
-  "f48e45a740513248": ["El audio se envía a través de ", ["environment"], " con su clave de API."],
   "e4b437458f47d6e7": "Actualiza el entorno para usar este proveedor",
   "48f6766374016e4a": [["model"], " · Toca para cambiar el modelo o la clave"],
   "1923e86125bf5ba8": [["model"], " · Toca para cambiar el modelo"],
@@ -3522,9 +3557,6 @@
   "3c6e3d936701c4ca": [["model"], " (en uso)"],
   "703685bb1916cc7e": "Verificando…",
   "ec53e7669c2028c5": ["Descargando ", ["percent"], "%"],
-  "fe5ad1d5661bd858": "Descargar",
-  "fafccd7fbcb05edd": ["¿Descargar ", ["size"], " y usarlo para la transcripción?"],
-  "44efb3045fac788d": "Cancelar descarga",
   "ebaeeffa8f5c215f": "Usar este modelo",
   "1fb72ef67210fc7b": "Introduce un nombre para esta cuenta.",
   "a51bc05af73b61af": [
@@ -3942,13 +3974,17 @@
   "3e6dabf84db3ba18": "Enviar respuestas",
   "fab1b6c87b210073": "Descartar sin responder",
   "c6fddc4b4b84daae": "Esta conexión no puede enviar respuestas.",
-  "2cbc00fbd0a5f4eb": "¿Detener el flujo de trabajo?",
-  "db2eeccf47a34fa3": "¿Detener el agente?",
-  "70bba14fec24ad1c": ["Se detienen todos los agentes en ejecución de ", ["label"], "."],
-  "fac83bd7643624dd": ["¿Detener ", ["label"], "?"],
-  "dbdf2bf688ab29ef": "Detener",
-  "82da957e7e4f0b27": "No se pudo detener el flujo de trabajo",
-  "00dc6c25d399e444": "No se pudo detener el agente",
+  "d842d00ea0b81447": "Rama",
+  "7a101aceb8045610": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " en ejecución"],
+        "other": [["count"], " en ejecución"]
+      }
+    ]
+  ],
   "20102b1884591f73": "Aún no hay agentes",
   "c0ba1ec68e4e3faf": "Comando",
   "56a4f42d7088ad75": "Monitor",
@@ -4103,6 +4139,9 @@
     ]
   ],
   "62f99ca5873199c0": [["open"], " abiertas · ", ["linked"], " vinculadas"],
+  "db2eeccf47a34fa3": "¿Detener el agente?",
+  "fac83bd7643624dd": ["¿Detener ", ["label"], "?"],
+  "dbdf2bf688ab29ef": "Detener",
   "e24e37b097fc521a": ["Abrir en ", ["editor"]],
   "6e1ce29c65b7790b": [
     [
@@ -4261,6 +4300,10 @@
   "9e54267112d61252": "Otros",
   "47405be6479f2642": "Hilo",
   "4c363d865e9f082e": "Elige un proyecto",
+  "2cbc00fbd0a5f4eb": "¿Detener el flujo de trabajo?",
+  "70bba14fec24ad1c": ["Se detienen todos los agentes en ejecución de ", ["label"], "."],
+  "82da957e7e4f0b27": "No se pudo detener el flujo de trabajo",
+  "00dc6c25d399e444": "No se pudo detener el agente",
   "5d3ec9d6b326fe06": "No se pudo iniciar el análisis",
   "38f9abb166d8185b": [["message"], " Ejecuta ", ["command"], " en una terminal de esa máquina."],
   "53aa3165c34a2082": "Copiar comando",
@@ -4757,6 +4800,11 @@
     "La política de ",
     ["organization"],
     " no permite comandos de diseño de worktrees de proyectos."
+  ],
+  "7f077a6f7a5a8548": [
+    "Prepara el contexto mientras el agente trabaja con ",
+    ["providers"],
+    ". En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
   ],
   "5d32a2f2dc3fa825": "Usar valor predeterminado",
   "9166fb07e13f1ba7": "Cuando vuelvas",
@@ -8297,7 +8345,6 @@
   "6b5f4968cdc321b8": [["count"], " detenidos"],
   "b0ae5317e8dcfc58": [["count"], " inactivos"],
   "c9e7bc311a041f09": "Proyecto",
-  "d842d00ea0b81447": "Rama",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Espacio de trabajo",
   "63288c286cbe98fd": [
@@ -8414,8 +8461,9 @@
   "b194c0c461e28712": ["Comentarios enviados a OpenAI.\n\nID del hilo: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["No se pudieron enviar los comentarios a OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 min",
+  "41c31c6ea26aba37": "Organizar",
+  "cdba86ce40c29852": "Transferir",
   "99176868269d7231": "Más",
-  "d45dc451f6f567a2": "Organizar",
   "9d8419ae066f8832": "Reordenar",
   "912fa18b4e5bb780": "Quitar de resueltos",
   "1fd83569bffef27c": "Cancelar posposición",
@@ -8654,6 +8702,7 @@
   "66b784f787acf8c1": "Ya hay otra grabación de voz activa.",
   "8863b8ff85b21afd": "La transcripción de voz no está disponible.",
   "2f7255bb3a8f19cc": "La entrada de voz necesita acceso al micrófono.",
+  "a5f87c8cf33a6fcb": "No se encontró ningún micrófono.",
   "9f7fb2408b2b8d4c": "No se pudo iniciar la grabación de voz.",
   "1772cf06f647b1bf": "Se interrumpió la grabación de voz.",
   "5b8c82da953a2290": "La entrada de voz se detuvo al pasar la app a segundo plano.",
@@ -11700,8 +11749,6 @@
   "52df2c66071357de": "Filtrar hilos por proyecto",
   "e0b74d6b4e32d3af": "Restablecer filtros de hilos",
   "f046283284b14165": "Abre los ajustes del entorno",
-  "c690eb4cecfe1ee0": "Mostrar hilos de todos los entornos",
-  "95777969dc4e701b": "Mostrar hilos de todos los proyectos",
   "c9490daa2b447b64": "¿Descartar borrador?",
   "002002033d8524aa": ["Se quitará «", ["title"], "»."],
   "1abf6226cbbaa6cb": "Descartar",
@@ -12598,6 +12645,7 @@
   "a5bbe09b0c89d86c": "La agrupación ejecuta la carga más reciente cuando se cierra la ventana abierta por la primera entrega. Las claves vacías se ejecutan con normalidad.",
   "0e2233fb297f7c07": "Los intervalos deben ser de al menos 1 minuto. Actualiza este intervalo antes de guardar.",
   "5910fee0e62286fd": "Esta tarea se ejecutaba antes más de una vez por minuto. Para guardar se requiere un intervalo de al menos 1 minuto.",
+  "b751a2090c6d9411": "Se ejecuta antes de cada ejecución programada. El agente solo empieza si termina con 0.",
   "831c6136a8c83755": "La hora usa la zona horaria del entorno, que puede ser distinta de la de tu teléfono.",
   "377aa4ea24aa0c3b": "Guarda la tarea para obtener su URL de webhook.",
   "b10990191d5d5b76": "Comprobación de firma configurada en el escritorio o la web.",
@@ -12650,6 +12698,7 @@
   ],
   "8555dc2bbbcff497": "El dictado en este dispositivo requiere Android 12 o posterior y servicios de voz de Google compatibles con tu idioma. El dictado por voz de tu teclado es independiente.",
   "f643b88554b29310": "El dictado en este dispositivo requiere iOS 26 o posterior, un dispositivo compatible y un idioma compatible. El dictado de tu teclado es independiente.",
+  "19263db00cd9f2e1": "Modelos, proveedores en la nube, micrófonos y lectura en voz alta",
   "e24e7413a7f190ff": "La entrada de voz usa el primer micrófono conectado de esta lista. Un micrófono con cable o Bluetooth se añade por su nombre la primera vez que dictas con él conectado; hasta entonces aparece en Otros. Desliza hacia la izquierda sobre un micrófono con nombre para olvidarlo. Android puede usar otro micrófono si no puede enrutar el preferido.",
   "a8d3f1c412a28aa6": "La entrada de voz usa el primer micrófono conectado de esta lista. Un micrófono con cable o Bluetooth se añade por su nombre la primera vez que dictas con él conectado; hasta entonces aparece en Otros. Desliza hacia la izquierda sobre un micrófono con nombre para olvidarlo.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " de ", ["count"]],
@@ -12677,6 +12726,7 @@
   "43585b71a2f6edd2": "Verificando la descarga…",
   "97e8846a95676d83": [["percent"], "% descargado · Toca para cancelar"],
   "ad4b2266be8e33a7": ["Progreso de la descarga de ", ["model"]],
+  "488fc9e2bd5323f0": ["Descargar ", ["model"]],
   "9a31254219130c6a": [
     {
       "i": 1,
@@ -13160,16 +13210,6 @@
   ],
   "3c7d6219554ab7dc": "Demasiados adjuntos.",
   "7a107d22578ec4fd": ["Referencia de ", ["label"], " en ", ["source"]],
-  "7a101aceb8045610": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " en ejecución"],
-        "other": [["count"], " en ejecución"]
-      }
-    ]
-  ],
   "721cb639ea5ceb9c": "Agente gestionado por el proveedor. Su trabajo aparece en la transcripción.",
   "80c7d5ba3fa1bc47": "Abre el hilo de este agente",
   "1d6d80b2f96bbc4e": ["Abre una vista de solo lectura del hilo de este agente en ", ["label"]],

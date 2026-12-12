@@ -723,20 +723,20 @@
   "a7795d3f8e482c38": ["Markera ", ["title"], " som ej klar"],
   "768276567a03861e": "Markera som klar",
   "aad5a5d9845ece1b": ["Markera ", ["title"], " som klar"],
-  "ab1555e69ea98628": "Ny tråd på gren",
-  "646a8bc95b317f8c": "Kopiera tråd",
-  "90b4f7b247511d54": "Kopiera tråd-id",
-  "37217296b2d03faf": "Flytta till projekt…",
+  "675a7f43fe2f3eea": "Byt namn",
   "08a29ac62ed7b44d": "Lossa",
   "a0e3354bdf2fe7d5": "Fäst",
   "662e3aee2fab6995": "Beteende för automatisk markering som klar",
   "b342eb56e62beedd": "Följ inställningarna",
   "14d96e3d6fdce978": "Aldrig",
-  "675a7f43fe2f3eea": "Byt namn",
+  "9d28d58651b90271": "Markera som oläst",
   "3c857a9759c68dc6": "Genererar om…",
   "a63790d180d14271": "Generera om titel",
-  "9d28d58651b90271": "Markera som oläst",
+  "37217296b2d03faf": "Flytta till projekt…",
   "be9c6f9e4e9bd781": "Gör om till projekt",
+  "ab1555e69ea98628": "Ny tråd på gren",
+  "646a8bc95b317f8c": "Kopiera tråd",
+  "90b4f7b247511d54": "Kopiera tråd-id",
   "b4ed06cfd051c3f4": "Väck tråd",
   "4155b76a259950e4": ["Markera som klar (", ["count"], ")"],
   "6b3182e820b112bf": ["Markera som ej klar (", ["count"], ")"],
@@ -1072,10 +1072,12 @@
   "ee07a37a7d4fa36f": "Nästa sida misslyckades.",
   "72676bb6ee0259c2": "Status",
   "b41dac24853bef0c": "Inblandning",
+  "5ca269bd41ae5dd4": "Projekt",
   "bc35c6ff2b81f3f4": "Sortering",
   "5e187b57c02408b8": "Ärenden tilldelade till mig",
   "4414a8cc89aee2a4": "Filtrera efter status",
   "f2fd6e03515d9abc": "Filtrera efter inblandning",
+  "675ace56292fd9f2": "Filtrera efter projekt",
   "7a821793d52b4864": ["Etiketter ", ["count"]],
   "4ca6604763ab9ec4": "Tilldelad",
   "259ecde6f0782070": "Sortera ärenden",
@@ -1421,7 +1423,6 @@
   "a64c7bd52cb72534": "Utkast",
   "b5d62a74089a2228": "Granskningar",
   "14a6a3829120a098": "Kontroller",
-  "5ca269bd41ae5dd4": "Projekt",
   "34d3e322be10a349": "Återställ filter",
   "e81ec06986c421be": "Sök etiketter…",
   "b6d5f10b268ac6b6": "Alla etiketter",
@@ -1545,6 +1546,23 @@
   "a47b852425d1385a": "Mergad",
   "bcdbd67c1aa33eca": "Stängd",
   "5fff69737b24d87d": "Utkast",
+  "1957ad8996a70911": [
+    "I kö (#",
+    ["position"],
+    ", ",
+    [
+      "state",
+      "select",
+      {
+        "locked": "låst",
+        "mergeable": "redo att slås ihop",
+        "other": "väntar på kontroller",
+        "queued": "väntar",
+        "unmergeable": "kan inte slås ihop"
+      }
+    ],
+    ")"
+  ],
   "bcd1d2e96d012db8": "Lös konflikter för att merga",
   "3a7df0ca9bdb9d71": [
     "Automatisk merge väntar (",
@@ -1563,6 +1581,8 @@
   ],
   "4ab721c333742f36": "Automatisk merge väntar",
   "67fec35412208cff": "Kontrollerar stacken…",
+  "c868b348e6b2f4b0": "Ta bort från kön",
+  "817b8840be530998": "Inaktivera automatisk merge",
   "1979bbf40d54e473": [
     [
       "term",
@@ -1600,6 +1620,7 @@
     "?"
   ],
   "bea462493b01cdc4": "Aktivera automatisk merge?",
+  "a8edc9a3b31cf829": "Ta bort från kön?",
   "9fa1f2b28f48c18f": "Inaktivera automatisk merge?",
   "1f0bc13704e0a537": [
     "Merga ",
@@ -1691,7 +1712,6 @@
     "."
   ],
   "407cf5c07f44ac11": "Aktivera automatisk merge",
-  "817b8840be530998": "Inaktivera automatisk merge",
   "1dd41005f49e42f4": "Återanslut för att merga",
   "1aa5cbd1d8ce8285": "Merge-alternativ",
   "17f5121169a348db": "Försök slå upp stacken igen",
@@ -2602,6 +2622,7 @@
   "af6b4f3907152a1f": "Håll en dators relaterade trådar samlade i trådlistan, med trådar från andra projekt och datorer. Dess agenter kan läsa och ändra grupper. Slå på det för varje dator. Skapa och redigera grupper på webben eller datorn.",
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
   "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
+  "bfe8496c33b2169d": "Komprimering i bakgrunden",
   "6bcab932555ed08c": "Rapporter skickas till T3-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
   "e16a9dad2a2b646f": "Anslut en miljö för att prova dess betafunktioner.",
   "115808deb6cce3ae": "Beta: återkoppling från agenter",
@@ -2889,6 +2910,8 @@
   "098016eeb5240d42": "Mall för sammanslagningsnyckel",
   "5984e018661f9cab": "Sammanslagningsfönster (sekunder, 10–3600)",
   "b98c377bedb0388e": "Sammanslagning kör den senaste nyttolasten när fönstret från den första leveransen stängs. Tomma nycklar körs som vanligt.",
+  "c582e63ceef6b938": "Kontrollskript (valfritt)",
+  "88ce790ab2ad728f": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
   "c1f15438a2629bc7": "Aktiverad",
   "732147fca729ea83": "Skapa uppgift",
   "bfea440b9c1f4c9d": "Spara ändringar",
@@ -3167,6 +3190,7 @@
   "d9de4536f5f3e2f0": "projektmappar",
   "90e1ef609e516583": "länkade miljöer",
   "ff10e831e3611536": "snabb utcheckning av worktree",
+  "356b52cd742988fa": "komprimering i bakgrunden",
   "fcac476519a8afec": "återkoppling från agenter",
   "b9048fe222bb7936": "Om",
   "45f8a509e1694a73": "version",
@@ -3187,6 +3211,7 @@
   "776b57ff6b80a04d": "Sök i inställningar",
   "a2e7c3bdcb180f43": ["Inga inställningar matchar ”", ["query"], "”."],
   "92d06a062c5b5236": "Lägg till miljö",
+  "caba0d2991f8a230": "Avancerat",
   "fe315230bfb476ef": "Transkriberingsmodeller",
   "5dcbe777fa8e5518": "Molnleverantörer",
   "0fbd3d602ac34d33": "Leverantör",
@@ -3382,7 +3407,13 @@
   "a30f97d7f85ecb99": "Selected",
   "de8c535b20542f32": "Glöm",
   "c067130b3f0daf9d": ["Glöm ", ["title"]],
-  "4c038f36c3acf7ca": ["Metod på ", ["environment"]],
+  "44efb3045fac788d": "Avbryt nedladdning",
+  "9915f362476c5c3d": ["Redo på ", ["environment"]],
+  "44393bcb4395f090": ["Rekommenderas för ", ["language"], " · ", ["size"]],
+  "fe5ad1d5661bd858": "Ladda ned",
+  "fafccd7fbcb05edd": ["Ladda ner ", ["size"], " och använda den för transkribering?"],
+  "f48e45a740513248": ["Ljudet skickas via ", ["environment"], " med dess API-nyckel."],
+  "245c4473a9c5c88f": "Modeller",
   "7fd64dbb5d3ef423": "Molnleverantör",
   "bd9f90b23eb90dc2": "Använd din egen API-nyckel",
   "f524249a7d244eac": "Transkribera på",
@@ -3392,6 +3423,9 @@
   "cf7b299d62d7e728": "Inte längre parkopplad",
   "98bc1a76b6820fb6": "On-device transcription is not available on this device. Choose a connected environment above to transcribe with a local server model or a cloud provider.",
   "c02995cbae1365a0": "Dictation on this device needs iOS 26 or later, a supported device, and a supported language. Choose a connected environment above to transcribe on a server or cloud provider.",
+  "bc80ec6e30170e5f": "Transkribering på enheten",
+  "5d91deb6e6c5cb88": "Redo",
+  "b4239818d2052662": "Inte tillgängligt på den här enheten",
   "52b49895273b823e": "Mikrofonåtkomst",
   "73e8f5b4ef64f915": "Tillåt mikrofonåtkomst för att spela in och se dina mikrofoner.",
   "1af77ca9175754fc": [
@@ -3400,7 +3434,9 @@
     " i Inställningar för att använda röstinmatning."
   ],
   "71ed2e273170fb9a": "Tillåt mikrofonåtkomst",
-  "8826d571202a4a94": "Föredragen ordning",
+  "e88db7d860006478": "Modeller, molnleverantörer och mikrofoner",
+  "514df1d43762b1f4": "Välj en miljö under Transkribera på för att hantera dess modeller och molnleverantör.",
+  "5e35e364facce359": "Mikrofoner",
   "62f9788402a6a6eb": "Voice input uses the first connected microphone in this list. Tap a row to reorder it. A wired or Bluetooth microphone is added by name when detected or used; swipe left on a named microphone to forget it.",
   "4e85a11ace639888": "Detect connected microphones",
   "9eb02ae37e08e478": [
@@ -3428,7 +3464,6 @@
   "6584426816280685": "Miljön är inte ansluten",
   "70db8b135e278033": "Kunde inte läsa in nycklar · Försök igen",
   "6c91097864a2f81e": "Kontrollerar API-nycklar…",
-  "f48e45a740513248": ["Ljudet skickas via ", ["environment"], " med dess API-nyckel."],
   "e4b437458f47d6e7": "Uppdatera miljön för att använda den här leverantören",
   "48f6766374016e4a": [["model"], " · Tryck för att byta modell eller nyckel"],
   "1923e86125bf5ba8": [["model"], " · Tryck för att byta modell"],
@@ -3488,9 +3523,6 @@
   "3c6e3d936701c4ca": [["model"], " (används)"],
   "703685bb1916cc7e": "Verifierar…",
   "ec53e7669c2028c5": ["Laddar ner ", ["percent"], " %"],
-  "fe5ad1d5661bd858": "Ladda ned",
-  "fafccd7fbcb05edd": ["Ladda ner ", ["size"], " och använda den för transkribering?"],
-  "44efb3045fac788d": "Avbryt nedladdning",
   "ebaeeffa8f5c215f": "Använd den här modellen",
   "1fb72ef67210fc7b": "Ange ett namn för kontot.",
   "a51bc05af73b61af": ["Ange ", ["provider"], "-konfigurationsmappen som kontot är inloggat med."],
@@ -3900,13 +3932,17 @@
   "3e6dabf84db3ba18": "Skicka svar",
   "fab1b6c87b210073": "Stäng utan att svara",
   "c6fddc4b4b84daae": "Den här anslutningen kan inte skicka svar.",
-  "2cbc00fbd0a5f4eb": "Stoppa arbetsflödet?",
-  "db2eeccf47a34fa3": "Stoppa agenten?",
-  "70bba14fec24ad1c": ["Alla agenter som körs i ", ["label"], " stoppas."],
-  "fac83bd7643624dd": ["Stoppa ", ["label"], "?"],
-  "dbdf2bf688ab29ef": "Stoppa",
-  "82da957e7e4f0b27": "Kunde inte stoppa arbetsflödet",
-  "00dc6c25d399e444": "Kunde inte stoppa agenten",
+  "d842d00ea0b81447": "Gren",
+  "7a101aceb8045610": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körs"],
+        "other": [["count"], " körs"]
+      }
+    ]
+  ],
   "20102b1884591f73": "Inga agenter än",
   "c0ba1ec68e4e3faf": "Kommando",
   "56a4f42d7088ad75": "Övervakare",
@@ -4061,6 +4097,9 @@
     ]
   ],
   "62f99ca5873199c0": [["open"], " öppna · ", ["linked"], " länkade"],
+  "db2eeccf47a34fa3": "Stoppa agenten?",
+  "fac83bd7643624dd": ["Stoppa ", ["label"], "?"],
+  "dbdf2bf688ab29ef": "Stoppa",
   "e24e37b097fc521a": ["Öppna i ", ["editor"]],
   "6e1ce29c65b7790b": [
     [
@@ -4211,6 +4250,10 @@
   "9e54267112d61252": "Övrigt",
   "47405be6479f2642": "Tråd",
   "4c363d865e9f082e": "Välj ett projekt",
+  "2cbc00fbd0a5f4eb": "Stoppa arbetsflödet?",
+  "70bba14fec24ad1c": ["Alla agenter som körs i ", ["label"], " stoppas."],
+  "82da957e7e4f0b27": "Kunde inte stoppa arbetsflödet",
+  "00dc6c25d399e444": "Kunde inte stoppa agenten",
   "5d3ec9d6b326fe06": "Kunde inte starta felsökningen",
   "38f9abb166d8185b": [
     ["message"],
@@ -4708,6 +4751,11 @@
     "Policyn för ",
     ["organization"],
     " tillåter inte projekts layoutkommandon för worktrees."
+  ],
+  "7f077a6f7a5a8548": [
+    "Förbered kontexten medan agenten arbetar med ",
+    ["providers"],
+    ". I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
   ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
@@ -8216,7 +8264,6 @@
   "6b5f4968cdc321b8": [["count"], " stoppade"],
   "b0ae5317e8dcfc58": [["count"], " inaktiva"],
   "c9e7bc311a041f09": "Projekt",
-  "d842d00ea0b81447": "Gren",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Arbetsyta",
   "63288c286cbe98fd": [
@@ -8333,8 +8380,9 @@
   "b194c0c461e28712": ["Feedback skickad till OpenAI.\n\nTråd-ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Kunde inte skicka feedback till OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 min",
+  "41c31c6ea26aba37": "Organisera",
+  "cdba86ce40c29852": "Lämna över",
   "99176868269d7231": "Mer",
-  "d45dc451f6f567a2": "Ordna",
   "9d8419ae066f8832": "Ändra ordning",
   "912fa18b4e5bb780": "Markera som ej klar",
   "1fd83569bffef27c": "Avsluta snooze",
@@ -8569,6 +8617,7 @@
   "66b784f787acf8c1": "En annan röstinspelning är redan aktiv.",
   "8863b8ff85b21afd": "Rösttranskribering är inte tillgänglig.",
   "2f7255bb3a8f19cc": "Mikrofonåtkomst krävs för röstinmatning.",
+  "a5f87c8cf33a6fcb": "Ingen mikrofon hittades.",
   "9f7fb2408b2b8d4c": "Kunde inte starta röstinspelningen.",
   "1772cf06f647b1bf": "Röstinspelningen avbröts.",
   "5b8c82da953a2290": "Röstinmatningen stoppades när appen flyttades till bakgrunden.",
@@ -11595,8 +11644,6 @@
   "52df2c66071357de": "Filtrera trådar efter projekt",
   "e0b74d6b4e32d3af": "Återställ trådfilter",
   "f046283284b14165": "Öppnar miljöinställningar",
-  "c690eb4cecfe1ee0": "Visa trådar från alla miljöer",
-  "95777969dc4e701b": "Visa trådar från alla projekt",
   "c9490daa2b447b64": "Kasta utkastet?",
   "002002033d8524aa": ["”", ["title"], "” tas bort."],
   "1abf6226cbbaa6cb": "Kasta",
@@ -12478,6 +12525,7 @@
   "a5bbe09b0c89d86c": "Sammanslagning kör den senaste nyttolasten när fönstret från den första leveransen stängs. Tomma nycklar körs som vanligt.",
   "0e2233fb297f7c07": "Intervall måste vara minst 1 minut. Uppdatera intervallet innan du sparar.",
   "5910fee0e62286fd": "Uppgiften kördes tidigare mer än en gång per minut. För att spara krävs ett intervall på minst 1 minut.",
+  "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
   "831c6136a8c83755": "Tiden använder miljöns tidszon, som kan skilja sig från telefonens.",
   "377aa4ea24aa0c3b": "Spara uppgiften för att få dess webhook-URL.",
   "b10990191d5d5b76": "Signaturkontroll konfigurerad på skrivbordet/webben.",
@@ -12530,6 +12578,7 @@
   ],
   "8555dc2bbbcff497": "Diktering på den här enheten kräver Android 12 eller senare och Googles taltjänster med stöd för ditt språk. Tangentbordets röstinmatning är separat.",
   "f643b88554b29310": "Diktering på den här enheten kräver iOS 26 eller senare, en enhet som stöds och ett språk som stöds. Tangentbordets diktering är separat.",
+  "19263db00cd9f2e1": "Modeller, molnleverantörer, mikrofoner och uppläsning",
   "e24e7413a7f190ff": "Röstinmatning använder den första anslutna mikrofonen i listan. En trådbunden mikrofon eller Bluetooth-mikrofon läggs till med namn första gången du dikterar med den ansluten; fram till dess hamnar den under Annan. Svep åt vänster på en namngiven mikrofon för att glömma den. Android kan ändå använda en annan mikrofon om den föredragna inte kan dirigeras.",
   "a8d3f1c412a28aa6": "Röstinmatning använder den första anslutna mikrofonen i listan. En trådbunden mikrofon eller Bluetooth-mikrofon läggs till med namn första gången du dikterar med den ansluten; fram till dess hamnar den under Annan. Svep åt vänster på en namngiven mikrofon för att glömma den.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " av ", ["count"]],
@@ -12557,6 +12606,7 @@
   "43585b71a2f6edd2": "Verifierar nedladdningen…",
   "97e8846a95676d83": [["percent"], " % nedladdat · Tryck för att avbryta"],
   "ad4b2266be8e33a7": ["Nedladdningsförlopp för ", ["model"]],
+  "488fc9e2bd5323f0": ["Ladda ned ", ["model"]],
   "9a31254219130c6a": [
     {
       "i": 1,
@@ -13037,16 +13087,6 @@
   ],
   "3c7d6219554ab7dc": "För många bilagor.",
   "7a107d22578ec4fd": ["Referens för ", ["label"], " i ", ["source"]],
-  "7a101aceb8045610": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " körs"],
-        "other": [["count"], " körs"]
-      }
-    ]
-  ],
   "721cb639ea5ceb9c": "Leverantörshanterad agent. Dess arbete visas i transkriptet.",
   "80c7d5ba3fa1bc47": "Öppnar agentens tråd",
   "1d6d80b2f96bbc4e": ["Öppnar en skrivskyddad vy av den här agentens tråd på ", ["label"]],
