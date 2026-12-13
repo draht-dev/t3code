@@ -3290,10 +3290,11 @@ describe("ClaudeAdapterV2 background compaction", () => {
           "onUserDialog",
           "supportedDialogKinds",
           "onElicitation",
-          "hooks",
         ]) {
           assert.notProperty(compactionQuery?.options ?? {}, key);
         }
+        // The session's Stop and subagent hooks stay off the copy; the compaction instructions run.
+        assert.deepEqual(Object.keys(compactionQuery?.options.hooks ?? {}), ["PreCompact"]);
         assert.deepEqual(
           compactionPrompts.map((message) => message.message.content),
           ["/compact"],
