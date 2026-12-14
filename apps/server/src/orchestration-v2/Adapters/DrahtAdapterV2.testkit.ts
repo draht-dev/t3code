@@ -20,8 +20,8 @@ import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { ProviderAdapterDriverCreateError } from "@t3tools/provider-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import { DRAHT_PROVIDER, DrahtAdapterV2Driver } from "@t3tools/provider-draht/server";
+import type { OrchestratorV2ProviderReplayHarness } from "../../../testkit/ProviderReplayHarness.ts";
+import { DRAHT_PROVIDER, DrahtAdapterV2Driver, DrahtDriver } from "@t3tools/provider-draht/server";
 
 export const DRAHT_RPC_REPLAY_PROTOCOL = "draht.rpc-jsonl";
 export const DRAHT_REPLAY_ANY = "<any>";
@@ -378,7 +378,7 @@ export function layer<E, R>(input: {
       displayName: undefined,
       enabled: true,
       config: {
-        ...DrahtAdapterV2Driver.defaultConfig(),
+        ...DrahtDriver.defaultConfig(),
         binaryPath: input.binaryPath,
         launchArgs: input.launchArgs,
       },

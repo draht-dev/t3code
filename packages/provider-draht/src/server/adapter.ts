@@ -105,7 +105,6 @@ import {
 
 export const DRAHT_PROVIDER = ProviderDriverKind.make("draht");
 const DRAHT_DRIVER_KIND = DRAHT_PROVIDER;
-const DEFAULT_DRAHT_SETTINGS = Schema.decodeSync(DrahtSettings)({});
 
 /**
  * Sentinel model slug meaning "do not call set_model": Draht resolves the model
@@ -3930,9 +3929,6 @@ export type DrahtAdapterV2DriverEnv =
   | ProviderHost.ProviderHost;
 
 export const DrahtAdapterV2Driver: ProviderAdapterDriver<DrahtSettings, DrahtAdapterV2DriverEnv> = {
-  driverKind: DRAHT_DRIVER_KIND,
-  configSchema: DrahtSettings,
-  defaultConfig: (): DrahtSettings => DEFAULT_DRAHT_SETTINGS,
   create: Effect.fn("DrahtAdapterV2Driver.create")(
     function* (input: ProviderAdapterDriverCreateInput<DrahtSettings>) {
       const hostEnvironment = yield* HostProcess.Environment;
