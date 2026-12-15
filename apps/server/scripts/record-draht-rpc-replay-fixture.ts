@@ -17,8 +17,8 @@ import {
   DRAHT_REPLAY_ANY,
   DRAHT_RPC_REPLAY_PROTOCOL,
   DrahtOrchestratorReplayHarness,
-} from "../src/orchestration-v2/Adapters/DrahtAdapterV2.testkit.ts";
-import * as DrahtAdapterV2Testkit from "../src/orchestration-v2/Adapters/DrahtAdapterV2.testkit.ts";
+} from "../src/orchestration-v2/Adapters/DrahtAdapter.testkit.ts";
+import * as DrahtAdapterTestkit from "../src/orchestration-v2/Adapters/DrahtAdapter.testkit.ts";
 import { DRAHT_PROVIDER } from "@t3tools/provider-draht/server";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { provideDeterministicTestRuntime } from "../testkit/DeterministicRuntime.ts";
@@ -268,7 +268,7 @@ const record = Effect.gen(function* () {
         driver: DRAHT_PROVIDER,
         decodeTranscript: Effect.succeed,
         makeProviderAdapterRegistryLayer: () =>
-          DrahtAdapterV2Testkit.layer({
+          DrahtAdapterTestkit.layer({
             scenario: fixture.name,
             binaryPath: drahtBinary,
             launchArgs,

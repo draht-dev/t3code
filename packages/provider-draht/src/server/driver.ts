@@ -15,7 +15,7 @@ import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderL
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import { drahtUsageReader } from "./usage.ts";
 import { makeDrahtTextGeneration } from "./textGeneration.ts";
-import { DrahtAdapterV2Driver, type DrahtAdapterV2DriverEnv } from "./adapter.ts";
+import { DrahtAdapterDriver, type DrahtAdapterDriverEnv } from "./adapter.ts";
 import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import {
   buildInitialDrahtProviderSnapshot,
@@ -52,7 +52,7 @@ const UPDATE = makePackageManagedProviderMaintenanceResolver({
 });
 
 export type DrahtDriverEnv =
-  | DrahtAdapterV2DriverEnv
+  | DrahtAdapterDriverEnv
   | ProviderHost.ProviderHost
   | ChildProcessSpawner.ChildProcessSpawner
   | FileSystem.FileSystem
@@ -123,7 +123,7 @@ export const DrahtDriver: ProviderDriver<DrahtSettings, DrahtDriverEnv, Path.Pat
       ),
     );
 
-    const orchestrationAdapter = yield* DrahtAdapterV2Driver.create({
+    const orchestrationAdapter = yield* DrahtAdapterDriver.create({
       instanceId,
       displayName,
       accentColor,

@@ -43,10 +43,10 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import { AgentScope } from "@t3tools/shared/AgentScope";
 import { toolOutputImages, compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import {
-  makeDrahtAdapterV2,
-  DrahtAdapterV2Driver,
+  makeDrahtAdapter,
+  DrahtAdapterDriver,
   DRAHT_PROVIDER,
-  type DrahtAdapterV2Options,
+  type DrahtAdapterOptions,
 } from "./adapter.ts";
 import { makeDrahtRpcConnection, type DrahtRpcRecord } from "./rpc.ts";
 import { loadMcpBridge } from "./mcpBridge.testkit.ts";
@@ -137,7 +137,7 @@ function uncapturedTurns(
   ];
 }
 
-const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
   runtimeMode: "full-access",
   interactionMode: "default",
   cwd: null,
@@ -397,7 +397,7 @@ const makeAdapter = Effect.fnUntraced(function* (
   fake: FakeDraht,
   launchArgs = "",
   forkFake?: FakeDraht,
-  continuationRequests?: DrahtAdapterV2Options["continuationRequests"],
+  continuationRequests?: DrahtAdapterOptions["continuationRequests"],
 ) {
   const spawner =
     forkFake === undefined
@@ -408,7 +408,7 @@ const makeAdapter = Effect.fnUntraced(function* (
             : fake.spawner.spawn(command),
         );
   if (continuationRequests !== undefined) {
-    return yield* DrahtAdapterV2Driver.create({
+    return yield* DrahtAdapterDriver.create({
       instanceId: DRAHT_INSTANCE_ID,
       displayName: undefined,
       enabled: true,
@@ -423,7 +423,7 @@ const makeAdapter = Effect.fnUntraced(function* (
       }),
     );
   }
-  return yield* makeDrahtAdapterV2({
+  return yield* makeDrahtAdapter({
     instanceId: DRAHT_INSTANCE_ID,
     settings: { enabled: true, binaryPath: "draht", launchArgs, customModels: [] },
     environment: {},
@@ -436,7 +436,7 @@ const openRuntime = Effect.fnUntraced(function* (
   threadId = THREAD_ID,
   providerSessionId = SESSION_ID,
   forkFake?: FakeDraht,
-  continuationRequests?: DrahtAdapterV2Options["continuationRequests"],
+  continuationRequests?: DrahtAdapterOptions["continuationRequests"],
 ) {
   const adapter = yield* makeAdapter(fake, "", forkFake, continuationRequests);
   const runtime = yield* adapter.openSession({
@@ -445,12 +445,12 @@ const openRuntime = Effect.fnUntraced(function* (
     modelSelection: modelSelection(model),
     runtimePolicy,
   });
-  const emitted = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
+  const emitted = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterEvent>();
   yield* runtime.events.pipe(
     Stream.runForEach((event) => Queue.offer(emitted, event)),
     Effect.forkScoped,
   );
-  const takeEvent = (predicate: (event: ProviderAdapter.ProviderAdapterV2Event) => boolean) =>
+  const takeEvent = (predicate: (event: ProviderAdapter.ProviderAdapterEvent) => boolean) =>
     Effect.gen(function* () {
       while (true) {
         const event = yield* Queue.take(emitted);
@@ -488,7 +488,7 @@ const makeAppThread = Effect.fnUntraced(function* (model: string, threadId = THR
 });
 
 const startTurn = Effect.fnUntraced(function* (
-  runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime,
+  runtime: ProviderAdapter.ProviderAdapterSessionRuntime,
   providerThread: OrchestrationV2ProviderThread,
   model = "default",
   attachments: ReadonlyArray<ChatAttachment> = [],
@@ -521,7 +521,7 @@ const startTurn = Effect.fnUntraced(function* (
   });
 });
 
-describe("DrahtAdapterV2", () => {
+describe("DrahtAdapter", () => {
   it.effect.each([false, true])(
     "completes a resumed user turn before native wake events arrive, Draht streaming=%s",
     (streaming) =>
@@ -890,7 +890,7 @@ describe("DrahtAdapterV2", () => {
       yield* fake.emit({ type: "agent_start" });
       yield* Queue.take(offers);
       const requests: Array<
-        Extract<ProviderAdapter.ProviderAdapterV2Event, { type: "runtime_request.updated" }>
+        Extract<ProviderAdapter.ProviderAdapterEvent, { type: "runtime_request.updated" }>
       > = [];
       fake.deferNextModelSelection();
       const starting = yield* startTurn(

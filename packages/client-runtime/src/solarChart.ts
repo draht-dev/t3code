@@ -1,4 +1,4 @@
-import { mFallback, msg, type M } from "gt-i18n";
+import { mSource, msg, type M } from "gt-i18n";
 import { scopedThreadKey } from "./environment/scoped.ts";
 import { fleetSection } from "./solar/activity.ts";
 import type { FleetShip, SolarPlanet } from "./solarSystem.ts";
@@ -53,7 +53,7 @@ export function solarChart(
   sector: readonly SolarPlanet[],
   focus: SolarPlanet | null,
   zoomLabel: (name: string) => string,
-  { filter = "sessions", resolve = mFallback }: { filter?: OrbitFilter; resolve?: M } = {},
+  { filter = "sessions", resolve = mSource }: { filter?: OrbitFilter; resolve?: M } = {},
 ) {
   const worlds = focus && !sector.some((p) => p.key === focus.key) ? [focus] : sector;
   return {

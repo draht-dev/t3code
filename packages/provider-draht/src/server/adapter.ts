@@ -217,7 +217,7 @@ const DrahtProviderCapabilitiesV2 = {
   },
 } satisfies OrchestrationV2ProviderCapabilities;
 
-export interface DrahtAdapterV2Options {
+export interface DrahtAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly settings: DrahtSettings;
   readonly environment: NodeJS.ProcessEnv;
@@ -385,7 +385,7 @@ type DrahtMessageTokenUsage = Pick<
 >;
 
 interface ActiveDrahtTurn {
-  readonly turnInput: ProviderAdapter.ProviderAdapterV2TurnInput;
+  readonly turnInput: ProviderAdapter.ProviderAdapterTurnInput;
   readonly providerTurn: OrchestrationV2ProviderTurn;
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinals: Map<string, number>;
@@ -532,8 +532,8 @@ const DRAHT_DUET_OFF: DrahtDuet = {
   participants: [],
 };
 
-export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
-  options: DrahtAdapterV2Options,
+export const makeDrahtAdapter = Effect.fn("makeDrahtAdapter")(function* (
+  options: DrahtAdapterOptions,
 ) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const agentScope = yield* AgentScope;
@@ -550,7 +550,7 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
       ...(payload === undefined ? {} : { payload }),
     });
 
-  return ProviderAdapter.ProviderAdapterV2.of({
+  return ProviderAdapter.ProviderAdapter.of({
     instanceId: options.instanceId,
     driver: DRAHT_PROVIDER,
     getCapabilities: Effect.fn("DrahtAdapter.getCapabilities")(function () {
@@ -559,8 +559,8 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
     planSelectionTransition: Effect.fn("DrahtAdapter.planSelectionTransition")(function () {
       return Effect.succeed(turnScopedSelectionTransition());
     }),
-    openSession: Effect.fn("DrahtAdapterV2.openSession")(function* (
-      input: ProviderAdapter.ProviderAdapterV2OpenSessionInput,
+    openSession: Effect.fn("DrahtAdapter.openSession")(function* (
+      input: ProviderAdapter.ProviderAdapterOpenSessionInput,
     ) {
       const scope = yield* Effect.scope;
       const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
@@ -643,8 +643,8 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
         lastError: null,
       };
       const events = yield* Queue.unbounded<
-        ProviderAdapter.ProviderAdapterV2Event,
-        ProviderAdapter.ProviderAdapterV2Error | Cause.Done
+        ProviderAdapter.ProviderAdapterEvent,
+        ProviderAdapter.ProviderAdapterError | Cause.Done
       >();
       const pendingPrompts = new Map<string, PendingDrahtPrompt>();
       const sessionApprovals = new Set<string>();
@@ -711,7 +711,7 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
           ? { type: "compact" }
           : { type: "compact", customInstructions: command.customInstructions };
 
-      const emit = (event: ProviderAdapter.ProviderAdapterV2Event) =>
+      const emit = (event: ProviderAdapter.ProviderAdapterEvent) =>
         Queue.offer(events, event).pipe(Effect.asVoid);
 
       const updateProviderSession =
@@ -2705,7 +2705,7 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
       );
 
       const registerThread = Effect.fnUntraced(function* (
-        threadInput: ProviderAdapter.ProviderAdapterV2EnsureThreadInput,
+        threadInput: ProviderAdapter.ProviderAdapterEnsureThreadInput,
         publish = true,
       ) {
         if (rollbackBarrier !== null)
@@ -2925,7 +2925,7 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
         return { message, images };
       });
 
-      const runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime = {
+      const runtime: ProviderAdapter.ProviderAdapterSessionRuntime = {
         instanceId: options.instanceId,
         driver: DRAHT_PROVIDER,
         providerSessionId: input.providerSessionId,
@@ -3176,7 +3176,7 @@ export const makeDrahtAdapterV2 = Effect.fn("makeDrahtAdapterV2")(function* (
             ),
         ),
         steerTurn: Effect.fn("DrahtAdapter.steerTurn")(
-          function* (steerInput: ProviderAdapter.ProviderAdapterV2SteerInput) {
+          function* (steerInput: ProviderAdapter.ProviderAdapterSteerInput) {
             const turn = threadState?.activeTurn ?? null;
             if (turn === null || turn.providerTurn.id !== steerInput.providerTurnId) {
               return yield* protocolError(`Draht turn ${steerInput.providerTurnId} is not active`);
@@ -3858,7 +3858,7 @@ function drahtExtensionDisplayName(extensionPath: string | undefined): string {
 
 function drahtThreadSnapshot(
   providerThread: OrchestrationV2ProviderThread,
-): ProviderAdapter.ProviderAdapterV2ThreadSnapshot {
+): ProviderAdapter.ProviderAdapterThreadSnapshot {
   return { providerThread, messages: [], runtimeRequests: [] };
 }
 
@@ -3921,19 +3921,19 @@ function drahtUiResponse(
   return { cancelled: true };
 }
 
-export type DrahtAdapterV2DriverEnv =
+export type DrahtAdapterDriverEnv =
   | ChildProcessSpawner.ChildProcessSpawner
   | FileSystem.FileSystem
   | IdAllocator.IdAllocatorV2
   | McpProviderSessions.McpProviderSessions
   | ProviderHost.ProviderHost;
 
-export const DrahtAdapterV2Driver: ProviderAdapterDriver<DrahtSettings, DrahtAdapterV2DriverEnv> = {
-  create: Effect.fn("DrahtAdapterV2Driver.create")(
+export const DrahtAdapterDriver: ProviderAdapterDriver<DrahtSettings, DrahtAdapterDriverEnv> = {
+  create: Effect.fn("DrahtAdapterDriver.create")(
     function* (input: ProviderAdapterDriverCreateInput<DrahtSettings>) {
       const hostEnvironment = yield* HostProcess.Environment;
       const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
-      return yield* makeDrahtAdapterV2({
+      return yield* makeDrahtAdapter({
         instanceId: input.instanceId,
         settings: { ...input.config, enabled: input.enabled },
         environment: yield* mergeProviderInstanceEnvironment(input.environment, hostEnvironment),
