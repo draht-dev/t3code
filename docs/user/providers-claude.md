@@ -29,6 +29,7 @@ Add a second Claude instance in **Settings → Providers** (or **Add Claude acco
 ## Compact long conversations
 
 - **Auto-compact threshold**: Set **Auto-compact after** (`100000`–`1000000` tokens) in the Claude instance settings to trigger summarization earlier without changing the model's context window.
+- **Background compaction** in **Settings → Labs** lets T3 prepare a summary on a copy of the conversation. Each summary [counts toward Claude usage](https://code.claude.com/docs/en/settings-reference#precomputecompactionenabled), even if you never use it. Set `"precomputeCompactionEnabled": false` in Claude's settings to skip background summaries while keeping automatic and manual compaction.
 - **Manual compaction**: Send `/compact` in chat.
 - **What a summary keeps**: Every compaction asks Claude to keep decisions with their reasons, rejected options, its own follow-ups, and the next step word for word. Your own `PreCompact` hooks still run and add their instructions.
 - **Idle compaction (>200k tokens)**: Configure **Settings → Providers → Advanced → Compact idle threads** (overridable per instance):
