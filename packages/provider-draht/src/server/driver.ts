@@ -14,8 +14,13 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import { drahtUsageReader } from "./usage.ts";
-import { makeDrahtTextGeneration } from "./textGeneration.ts";
-import { DrahtAdapterDriver, type DrahtAdapterDriverEnv } from "./adapter.ts";
+import {
+  makeLazyProviderAdapter,
+  makeLazyProviderTextGeneration,
+} from "@t3tools/provider-core/server/lazyAdapter";
+import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import type { DrahtAdapterDriverEnv } from "./adapter.ts";
+import { DrahtProviderCapabilitiesV2 } from "./capabilities.ts";
 import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import {
   buildInitialDrahtProviderSnapshot,
@@ -123,25 +128,30 @@ export const DrahtDriver: ProviderDriver<DrahtSettings, DrahtDriverEnv, Path.Pat
       ),
     );
 
-    const orchestrationAdapter = yield* DrahtAdapterDriver.create({
+    const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
-      displayName,
-      accentColor,
-      environment,
-      enabled,
-      config,
-    }).pipe(
-      Effect.mapError(
-        (cause) =>
-          new ProviderDriverError({
-            driver: DRIVER_KIND,
-            instanceId,
-            detail: "Failed to build Draht orchestration adapter.",
-            cause,
-          }),
+      driver: DRIVER_KIND,
+      getCapabilities: () => Effect.succeed(DrahtProviderCapabilitiesV2),
+      planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
+      loadModule: () => import("./adapter.ts"),
+      create: ({ DrahtAdapterDriver }) =>
+        DrahtAdapterDriver.create({
+          instanceId,
+          displayName,
+          accentColor,
+          environment,
+          enabled,
+          config,
+        }),
+    });
+    const textGeneration = yield* makeLazyProviderTextGeneration({
+      driver: DRIVER_KIND,
+      load: Effect.promise(() => import("./textGeneration.ts")).pipe(
+        Effect.flatMap(({ makeDrahtTextGeneration }) =>
+          makeDrahtTextGeneration(effectiveConfig, processEnv),
+        ),
       ),
-    );
-    const textGeneration = yield* makeDrahtTextGeneration(effectiveConfig, processEnv);
+    });
 
     const checkProvider = checkDrahtProviderStatus(effectiveConfig, processEnv, cwd).pipe(
       Effect.map(stampIdentity),

@@ -21,7 +21,8 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { ProviderAdapterDriverCreateError } from "@t3tools/provider-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import type { OrchestratorV2ProviderReplayHarness } from "../../../testkit/ProviderReplayHarness.ts";
-import { DRAHT_PROVIDER, DrahtAdapterDriver, DrahtDriver } from "@t3tools/provider-draht/server";
+import { DRAHT_PROVIDER, DrahtAdapterDriver } from "@t3tools/provider-draht/server";
+import { DrahtDriver } from "@t3tools/provider-draht/server/driver";
 
 export const DRAHT_RPC_REPLAY_PROTOCOL = "draht.rpc-jsonl";
 export const DRAHT_REPLAY_ANY = "<any>";
