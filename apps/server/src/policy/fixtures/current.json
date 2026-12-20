@@ -160,6 +160,7 @@
     "linkedEnvironments": false,
     "providers": {
       "allowedDrivers": [
+        "draht",
         "codex",
         "claudeAgent",
         "cursor",
