@@ -1,4 +1,5 @@
-import { isDelegatedAppThread, type ScopedThreadRef } from "@t3tools/contracts";
+import { isDelegatedAppThread } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";

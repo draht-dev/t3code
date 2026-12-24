@@ -1,4 +1,10 @@
-import { EnvironmentId, ProjectId, RunId, RuntimeRequestId, ThreadId } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  ProjectId,
+  RunId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 import { scopedThreadKey } from "./environment/scoped.ts";
 import { solarChart, solarSector } from "./solarChart.ts";

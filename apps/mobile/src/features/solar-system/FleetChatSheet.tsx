@@ -1,7 +1,7 @@
 import { CommonActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { fleetNeighbors, fleetRoster, type FleetShip } from "@t3tools/client-runtime/solar-system";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { View } from "react-native";

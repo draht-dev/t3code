@@ -2,7 +2,8 @@
  * Draht state (sessions, settings, extensions, auth) lives in the user's own
  * `~/.draht/agent`, so continuation identity uses the default instance grouping.
  */
-import { ProviderDriverKind, type ServerProvider } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { DrahtSettings } from "../settings.ts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
