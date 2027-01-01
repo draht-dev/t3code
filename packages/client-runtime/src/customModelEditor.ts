@@ -327,6 +327,7 @@ const CUSTOM_MODEL_PLACEHOLDER_BY_KIND: Partial<Record<ProviderDriverKind, strin
   [ProviderDriverKind.make("githubCopilot")]: "claude-sonnet-5.6",
   [ProviderDriverKind.make("pi")]: "anthropic/claude-sonnet-5",
   [ProviderDriverKind.make("draht")]: "anthropic/claude-sonnet-5",
+  [ProviderDriverKind.make("ader")]: "anthropic/claude-sonnet-5-6",
 };
 
 export const customModelPlaceholder = (driver: ProviderDriverKind | null): string =>

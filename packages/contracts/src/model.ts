@@ -136,6 +136,7 @@ const KIRO_DRIVER_KIND = ProviderDriverKind.make("kiro");
 const MUSE_DRIVER_KIND = ProviderDriverKind.make("muse");
 const PI_DRIVER_KIND = ProviderDriverKind.make("pi");
 const DRAHT_DRIVER_KIND = ProviderDriverKind.make("draht");
+const ADER_DRIVER_KIND = ProviderDriverKind.make("ader");
 const ACP_REGISTRY_DRIVER_KIND = ProviderDriverKind.make("acpRegistry");
 const OPENCODE_DRIVER_KIND = ProviderDriverKind.make("opencode");
 
@@ -170,6 +171,8 @@ export const DEFAULT_MODEL_BY_PROVIDER: Partial<Record<ProviderDriverKind, strin
   [PI_DRIVER_KIND]: "default",
   // "default" defers to the user's own Draht settings.json model selection.
   [DRAHT_DRIVER_KIND]: "default",
+  // "default" runs ader with its own configured model.
+  [ADER_DRIVER_KIND]: "default",
   [OPENCODE_DRIVER_KIND]: "openai/gpt-5",
   [ProviderDriverKind.make("antigravity")]: ANTIGRAVITY_DEFAULT_MODEL,
 };
@@ -223,5 +226,6 @@ export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>>
   [ACP_REGISTRY_DRIVER_KIND]: "ACP Registry",
   [PI_DRIVER_KIND]: "Pi",
   [DRAHT_DRIVER_KIND]: "Draht",
+  [ADER_DRIVER_KIND]: "ader",
   [OPENCODE_DRIVER_KIND]: "OpenCode",
 };

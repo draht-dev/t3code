@@ -12,6 +12,7 @@ import { OpenCodeDriver, type OpenCodeDriverEnv } from "@t3tools/provider-openco
 import { MuseDriver, type MuseDriverEnv } from "@t3tools/provider-muse/server/driver";
 import { PiDriver, type PiDriverEnv } from "@t3tools/provider-pi/server/driver";
 import { DrahtDriver, type DrahtDriverEnv } from "@t3tools/provider-draht/server/driver";
+import { AderDriver, type AderDriverEnv } from "@t3tools/provider-ader/server";
 import type {
   AnyProviderDriver,
   ProviderUsageReaderEnv,
@@ -30,6 +31,7 @@ export type BuiltInDriversEnv =
   | OpenCodeDriverEnv
   | PiDriverEnv
   | DrahtDriverEnv
+  | AderDriverEnv
   | MuseDriverEnv;
 
 export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv>> = [
@@ -43,6 +45,7 @@ export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv
   KiroDriver,
   PiDriver,
   DrahtDriver,
+  AderDriver,
   MuseDriver,
   AcpRegistryDriver,
 ];

@@ -73,6 +73,7 @@ function providerDisplayLabel(provider: {
   if (provider.driver === "claudeAgent") return "Claude";
   if (provider.driver === "pi") return "Pi";
   if (provider.driver === "draht") return "Draht";
+  if (provider.driver === "ader") return "ader";
   return provider.instanceId;
 }
 

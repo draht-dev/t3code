@@ -1350,6 +1350,7 @@ const SETTINGS_ROWS = [
         "agents cli codex claude cursor grok fx kiro opencode github copilot antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
       ),
       "draht",
+      "ader",
     ],
   },
   {
