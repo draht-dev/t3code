@@ -162,7 +162,6 @@ export const forUpload = Effect.fn("HandoffScratch.forUpload")(function* (
 export const unpack = Effect.fn("HandoffScratch.unpack")(function* (file: string, cwd: string) {
   const paths = new Set<string>();
   let bytes = 0;
-  let refused = false;
   const invalid = new OrchestratorMcpFailure({
     code: "invalid_request",
     message: "The No project folder could not be unpacked safely.",
@@ -179,38 +178,34 @@ export const unpack = Effect.fn("HandoffScratch.unpack")(function* (file: string
       : upload;
   // pack starts with "./". Never let tar auto-detect another layer of compression.
   if (archive[0] !== 0x2e || archive[1] !== 0x2f) return yield* invalid;
-  yield* Effect.callback<void, OrchestratorMcpFailure>((resume) => {
-    const extractor = Tar.extract({
-      cwd,
-      strict: true,
-      preserveOwner: false,
-      keep: true,
-      zstd: false,
-      brotli: false,
-      filter: (name, entry) => {
-        const relative = name.replace(/^\.\//, "").replace(/\/$/, "");
-        if (name === "./" && "type" in entry && entry.type === "Directory") return false;
-        bytes += entry.size;
-        if (
-          !("type" in entry) ||
-          (entry.type !== "File" && entry.type !== "Directory") ||
-          ((entry.mode ?? 0) & 0o7000) !== 0 ||
-          relative.split("/").some(invalidName) ||
-          paths.has(relative) ||
-          paths.size >= MAX_ENTRIES ||
-          bytes > MAX_HANDOFF_BUNDLE_BYTES
-        ) {
-          refused = true;
-        }
-        if (!refused) paths.add(relative);
-        return !refused;
-      },
-    });
-    extractor.on("error", () => resume(Effect.fail(invalid)));
-    extractor.once("close", () => resume(Effect.void));
-    extractor.end(Buffer.from(archive.buffer, archive.byteOffset, archive.byteLength));
+  yield* Effect.tryPromise({
+    try: () =>
+      Tar.extract({
+        input: archive,
+        cwd,
+        strict: true,
+        preserveOwner: false,
+        keep: true,
+        filter: (name, entry) => {
+          if (name === "./" && entry.type === "Directory") return false;
+          const relative = name.replace(/^\.\//, "").replace(/\/$/, "");
+          bytes += entry.size;
+          if (
+            (entry.type !== "File" && entry.type !== "Directory") ||
+            ((entry.mode ?? 0) & 0o7000) !== 0 ||
+            relative.split("/").some(invalidName) ||
+            paths.has(relative) ||
+            paths.size >= MAX_ENTRIES ||
+            bytes > MAX_HANDOFF_BUNDLE_BYTES
+          ) {
+            throw invalid;
+          }
+          paths.add(relative);
+          return true;
+        },
+      }),
+    catch: () => invalid,
   });
-  if (refused) return yield* invalid;
   // The destination filesystem decides which names collide. Every archived entry must survive.
   const written = yield* fs
     .readDirectory(cwd, { recursive: true })
