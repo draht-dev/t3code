@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   USAGE_CONTRACT_VERSION,
   USAGE_MERGE_COMPATIBLE_SINCE,
@@ -128,6 +128,45 @@ describe("mergeUsage", () => {
     expect(merged.sessions).toBe(1);
     expect(merged.duplicateSources).toHaveLength(1);
     expect(merged.contributingEnvironments).toEqual(["env-a"]);
+  });
+
+  it("adds a project's sources up without the shared one another environment counts", () => {
+    const claude = { provider: "claude" as const, hostId: "mac", homePath: "/home/theo/.claude" };
+    const codex = { provider: "codex" as const, hostId: "mac", homePath: "/home/theo/.codex" };
+    const project = (provider: UsageProviderKind, sourcePath: string) => ({
+      projectId: ProjectId.make("app"),
+      title: "App",
+      provider,
+      sourcePath,
+      costUsd: 4,
+      totalTokens: 100,
+      records: 2,
+      unpricedRecords: 0,
+      sessions: 1,
+    });
+    const claudeBucket = bucket({ sourcePath: claude.homePath });
+    const codexBucket = bucket({ provider: "codex", sourcePath: codex.homePath });
+    const merged = mergeUsage(
+      [
+        environment("env-a", {
+          ...summary([claudeBucket, codexBucket], [claude, codex]),
+          projects: [project("claude", claude.homePath), project("codex", codex.homePath)],
+        }),
+        environment("env-b", {
+          ...summary([claudeBucket], [claude]),
+          projects: [project("claude", claude.homePath)],
+        }),
+      ],
+      USAGE_CONTRACT_VERSION,
+    );
+
+    expect(merged.projects).toEqual([
+      expect.objectContaining({ environmentId: "env-a", costUsd: 8, records: 4, sessions: 2 }),
+    ]);
+    expect(
+      mergeUsage([environment("old", summary([claudeBucket], [claude]))], USAGE_CONTRACT_VERSION)
+        .projects,
+    ).toBeNull();
   });
 
   it("drops only the duplicated provider, keeping the environment's other one", () => {

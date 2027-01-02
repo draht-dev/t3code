@@ -2,6 +2,8 @@
 
 Open **Usage** (`mod+u`) and enable **Show in Usage** for each provider you want scanned under **Settings → Providers**. This allows reading local history and, for some providers, sign-in data. Costs estimate API prices and can differ from your bill. `/wrapped` shows your year.
 
+**Breakdown → Project** (**By project** on mobile) adds up each project's threads, including worktrees, imported sessions and deleted projects. Sessions you ran outside T3 Code count under **Not linked to a project**.
+
 Scanned history defaults to 92 days. Change `usageHistoryRetentionDays` in `userdata/settings.json`. Views cover up to 90 days.
 
 ## Read usage from the CLI

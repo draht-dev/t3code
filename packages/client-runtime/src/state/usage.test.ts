@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   UsageDay,
   USAGE_CONTRACT_VERSION,
@@ -13,7 +13,10 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
+import { mergeUsage } from "@t3tools/shared/usageMerge";
+import { v2Project } from "./orchestrationV2TestFixtures.ts";
 import { refreshUsage, refreshUsageLimits } from "./usage.ts";
+import { usageProjectRows } from "./usageProjects.ts";
 
 const input = {
   sinceDay: UsageDay.make("2026-09-05"),
@@ -153,4 +156,50 @@ describe("limits refresh cooldown", () => {
     expect(newCheck).toHaveBeenCalledTimes(1);
     expect(otherManual).not.toHaveBeenCalled();
   });
+});
+
+it("folds one repository's checkouts into a row and keeps the rest of the total", () => {
+  const environmentId = EnvironmentId.make("a");
+  const usage = (projectId: string, costUsd: number) => ({
+    environmentId,
+    projectId: ProjectId.make(projectId),
+    title: projectId,
+    costUsd,
+    totalTokens: costUsd * 10,
+    records: 1,
+    unpricedRecords: 0,
+    sessions: 1,
+  });
+  const checkout = (id: string) => ({
+    ...v2Project,
+    environmentId,
+    id: ProjectId.make(id),
+    title: "App",
+    workspaceRoot: `/work/${id}`,
+    repositoryIdentity: {
+      canonicalKey: "github.com/acme/app",
+      locator: { source: "git-remote" as const, remoteName: "origin", remoteUrl: "" },
+    },
+  });
+  const merged = {
+    ...mergeUsage([], USAGE_CONTRACT_VERSION),
+    costUsd: 10,
+    totalTokens: 100,
+    records: 5,
+    sessions: 5,
+    projects: [usage("deleted", 1), usage("main", 2), usage("clone", 3)],
+  };
+  const rows = usageProjectRows(
+    merged,
+    [checkout("main"), checkout("clone")],
+    { sidebarProjectGroupingMode: "repository", sidebarProjectGroupingOverrides: {} },
+    "cost",
+  );
+  expect(
+    rows?.map(({ label, costUsd, costShare, records }) => [label, costUsd, costShare, records]),
+  ).toEqual([
+    ["App", 5, 0.5, 2],
+    ["deleted", 1, 0.1, 1],
+    ["Not linked to a project", 4, 0.4, 2],
+  ]);
 });

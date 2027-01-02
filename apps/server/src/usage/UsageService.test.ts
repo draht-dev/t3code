@@ -14,7 +14,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { mergeUsage } from "@t3tools/shared/usageMerge";
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   ProviderDriverKind,
   ProviderInstanceId,
@@ -4309,7 +4309,7 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("counts a Pi session as T3 Code's by its stored file, for Pi's records only", () =>
+  it.effect("counts a Pi session as its project's by its stored file, for Pi's records only", () =>
     Effect.gen(function* () {
       const { home, settings, transcript } = yield* setup;
       const dir = NodePath.join(home, "pi", "sessions", "project");
@@ -4361,8 +4361,43 @@ describe("UsageService", () => {
           status: "completed",
           payload_json: encodeUnknownJsonString({ nativeThreadId: file("left-by-t3") }),
         })}`;
+        yield* sql`INSERT INTO projection_projects ${sql.insert({
+          project_id: "project",
+          title: "App",
+          workspace_root: "/app",
+          scripts_json: "[]",
+          created_at: "2026-08-01T10:00:00Z",
+          updated_at: "2026-08-01T10:00:00Z",
+          deleted_at: "2026-08-02T10:00:00Z",
+        })}`;
+        yield* sql`INSERT INTO orchestration_v2_projection_threads ${sql.insert({
+          thread_id: "thread",
+          project_id: "project",
+          title: "Thread",
+          default_provider: "my-pi",
+          runtime_mode: "full-access",
+          interaction_mode: "default",
+          created_at: "2026-08-01T10:00:00Z",
+          updated_at: "2026-08-01T10:00:00Z",
+          payload_json: "{}",
+        })}`;
         const service = yield* UsageService.make;
-        const { buckets } = yield* service.readSummary(WINDOW);
+        const { buckets, projects } = yield* service.readSummary(WINDOW);
+        assert.deepStrictEqual(
+          projects?.map(({ sourcePath: _sourcePath, ...project }) => project),
+          [
+            {
+              provider: "pi",
+              costUsd: 3,
+              totalTokens: 240,
+              records: 2,
+              unpricedRecords: 0,
+              projectId: ProjectId.make("project"),
+              title: "App",
+              sessions: 2,
+            },
+          ],
+        );
         assert.deepStrictEqual(
           buckets.map(({ provider, costUsd, t3CostUsd }) => ({ provider, costUsd, t3CostUsd })),
           [

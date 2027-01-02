@@ -43,6 +43,13 @@ export function withoutUsageProviders<E extends { readonly summary: UsageSummary
             buckets: environment.summary.buckets.filter(
               (bucket) => !hiddenProviders.has(bucket.provider),
             ),
+            ...(environment.summary.projects === undefined
+              ? {}
+              : {
+                  projects: environment.summary.projects.filter(
+                    (project) => !hiddenProviders.has(project.provider),
+                  ),
+                }),
             sources: environment.summary.sources.filter(
               (source) => !hiddenProviders.has(source.fingerprint.provider),
             ),

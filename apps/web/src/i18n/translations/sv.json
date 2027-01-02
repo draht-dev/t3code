@@ -1241,6 +1241,8 @@
   "503092fc40f40583": "Filer saknas i installationen.",
   "8f1d27e2eb919df2": ["Uppdaterar ", ["environment"], "…"],
   "08450a53b35a1bec": ["Uppdaterar ", ["count"], " miljöer…"],
+  "d1e4758bcad5cfd6": "Borttaget projekt",
+  "908fa6d06ac58ee1": "Inte kopplat till ett projekt",
   "e47bff1f4fec4e62": ["Versionshanteringsåtgärden ”", ["operation"], "” är inte tillgänglig."],
   "a901983e4e48c1a4": ["Versionshanteringsåtgärden ”", ["action"], "” misslyckades under körningen."],
   "bbf692be592c65d3": ["Versionshanteringsåtgärden ”", ["action"], "” misslyckades under ", ["phase"], "."],

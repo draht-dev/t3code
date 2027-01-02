@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
+import { usageProjectRows } from "@t3tools/client-runtime/state/usage-projects";
 import { usageProgress } from "@t3tools/client-runtime/state/usage-progress";
 import type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -41,6 +42,8 @@ import { ListDataSource, List, type ListRenderers, Text, View } from "nitro-ui-r
 import { type MessageResolver, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import { useEnvironmentSymbol } from "../../state/environmentSymbol.ts";
 import { environmentPresentations } from "../../state/environments.ts";
+import { preferencesAtom } from "../../state/preferences.ts";
+import { environmentProjects } from "../../state/threads.ts";
 import { usageAccessPendingAtom, useUsage } from "../../state/usage.ts";
 import { useWrappedUnopened } from "../../state/wrappedNotice.ts";
 import { SegmentedControl } from "../../ui/SegmentedControl.tsx";
@@ -57,6 +60,7 @@ import {
 } from "./UsageLimits.tsx";
 import { UsageAccessCard } from "./UsageAccessCard.tsx";
 import { buildChartDays, type UsageChartMetric } from "./usageChartData.ts";
+import { UsageProjectRows } from "./UsageProjectRows.tsx";
 import { UsageDailyChart } from "./UsageDailyChart.tsx";
 import { useProviderColors, useUsageMixColors } from "./usageColors.ts";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection.ts";
@@ -157,6 +161,18 @@ export function UsageScreen() {
     (environment) => environment.canReadDiagnostics,
   );
   const metric: UsageChartMetric = view === "tokens" ? "tokens" : "cost";
+
+  const projects = useAtomValue(environmentProjects.projectsAtom);
+  const { projectGroupingMode } = useAtomValue(preferencesAtom);
+  const projectRows = showingLimits
+    ? null
+    : usageProjectRows(
+        merged,
+        projects,
+        { sidebarProjectGroupingMode: projectGroupingMode, sidebarProjectGroupingOverrides: {} },
+        metric,
+        m,
+      );
 
   const [refreshingUsage, setRefreshingUsage] = useState(false);
   const refreshingRef = useRef(false);
@@ -450,6 +466,18 @@ export function UsageScreen() {
             <SectionCard title={m(msg("By model"))}>
               <View layout={{ padding: 16 }}>
                 <UsageRows entries={merged.models} metric={metric} />
+              </View>
+            </SectionCard>,
+          ),
+        );
+      }
+      if (projectRows !== null && projectRows.length > 0) {
+        add(
+          "projects",
+          dim(
+            <SectionCard title={m(msg("By project"))}>
+              <View layout={{ padding: 16 }}>
+                <UsageProjectRows rows={projectRows} metric={metric} />
               </View>
             </SectionCard>,
           ),

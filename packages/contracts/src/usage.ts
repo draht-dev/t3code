@@ -4,6 +4,7 @@ import {
   ForwardCompatibleArray,
   NonBlankString,
   NonNegativeInt,
+  ProjectId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
@@ -83,6 +84,21 @@ export const UsageBucket = Schema.Struct({
   sessions: NonNegativeInt,
 });
 export type UsageBucket = typeof UsageBucket.Type;
+
+/** One project's usage from one source over the whole window, for sessions its threads ran. */
+export const UsageProjectTotals = Schema.Struct({
+  projectId: ProjectId,
+  /** Names a project the client no longer lists, such as a deleted one. */
+  title: Schema.optional(TrimmedNonEmptyString),
+  provider: UsageProviderKind,
+  sourcePath: Schema.optional(NonBlankString),
+  costUsd: Schema.Number,
+  totalTokens: NonNegativeInt,
+  records: NonNegativeInt,
+  unpricedRecords: NonNegativeInt,
+  sessions: NonNegativeInt,
+});
+export type UsageProjectTotals = typeof UsageProjectTotals.Type;
 
 export const UsageSourceFingerprint = Schema.Struct({
   hostId: TrimmedNonEmptyString,
@@ -182,6 +198,8 @@ export const UsageSummary = Schema.Struct({
   untilDay: UsageDay,
   buckets: ForwardCompatibleArray(UsageBucket),
   sources: ForwardCompatibleArray(UsageSource),
+  /** Usage no project ran is left out. Absent from servers that predate projects. */
+  projects: Schema.optional(ForwardCompatibleArray(UsageProjectTotals)),
   pricing: UsagePricing,
   scanDurationMs: NonNegativeInt,
   /** The filter the server applied; absent means unfiltered, including servers that predate filters. */

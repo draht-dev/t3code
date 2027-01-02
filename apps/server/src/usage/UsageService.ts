@@ -1,6 +1,7 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure usage summary builder.
 import * as NodeCrypto from "node:crypto";
 import * as NodeBuffer from "node:buffer";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   defaultInstanceIdForDriver,
   ProviderInstanceId,
@@ -68,6 +69,7 @@ import {
   usageTimestampFilter,
   UsageAggregator,
   type PreAggregatedFileRollup,
+  type UsageProject,
 } from "./usageAggregation.ts";
 import {
   createOverrideRateTable,
@@ -373,42 +375,73 @@ export const make = Effect.gen(function* () {
   const hostEnvironment = yield* HostProcess.Environment;
   const hostPlatform = yield* HostProcess.Platform;
 
-  // Without them usage still adds up, only not how much of it T3 Code ran. An imported session ran
-  // elsewhere until T3 Code resumes it, and then a run attempt names it.
-  const readT3Sessions = sql<{ readonly sessionId: string; readonly driver: string | null }>`
-    SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS "sessionId", driver
-    FROM orchestration_v2_projection_provider_threads
-    WHERE json_extract(payload_json, '$.nativeThreadRef.nativeId') IS NOT NULL
-      AND COALESCE(thread_id, '') NOT LIKE 'import:%'
-      AND COALESCE(thread_id, '') NOT LIKE 'thread:import:%'
-    UNION
-    SELECT json_extract(payload_json, '$.nativeConversationHeadRef.nativeId'), driver
-    FROM orchestration_v2_projection_provider_threads
-    WHERE json_extract(payload_json, '$.nativeConversationHeadRef.nativeId') IS NOT NULL
-      AND COALESCE(thread_id, '') NOT LIKE 'import:%'
-      AND COALESCE(thread_id, '') NOT LIKE 'thread:import:%'
-    UNION
-    -- A thread that moved on to a new session only names the last one. Its attempts keep the rest.
-    SELECT json_extract(attempt.payload_json, '$.nativeThreadId'), provider_thread.driver
-    FROM orchestration_v2_projection_run_attempts AS attempt
-    LEFT JOIN orchestration_v2_projection_provider_threads AS provider_thread
-      ON provider_thread.provider_thread_id = attempt.provider_thread_id
-    WHERE json_extract(attempt.payload_json, '$.nativeThreadId') IS NOT NULL
+  // Without them usage still adds up, only not how much of it T3 Code ran or for which project. An
+  // imported session ran elsewhere until T3 Code resumes it, and then a run attempt names it.
+  const readT3Sessions = sql<{
+    readonly sessionId: string;
+    readonly driver: string | null;
+    readonly ranByT3: number;
+    readonly projectId: ProjectId | null;
+    readonly projectTitle: string | null;
+  }>`
+    WITH sessions AS (
+      SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS session_id, driver, thread_id,
+        COALESCE(thread_id, '') NOT LIKE 'import:%'
+          AND COALESCE(thread_id, '') NOT LIKE 'thread:import:%' AS ran_by_t3
+      FROM orchestration_v2_projection_provider_threads
+      UNION
+      SELECT json_extract(payload_json, '$.nativeConversationHeadRef.nativeId'), driver, thread_id,
+        COALESCE(thread_id, '') NOT LIKE 'import:%'
+          AND COALESCE(thread_id, '') NOT LIKE 'thread:import:%'
+      FROM orchestration_v2_projection_provider_threads
+      UNION
+      -- A thread that moved on to a new session only names the last one. Its attempts keep the rest.
+      SELECT json_extract(attempt.payload_json, '$.nativeThreadId'), provider_thread.driver,
+        attempt.thread_id, 1
+      FROM orchestration_v2_projection_run_attempts AS attempt
+      LEFT JOIN orchestration_v2_projection_provider_threads AS provider_thread
+        ON provider_thread.provider_thread_id = attempt.provider_thread_id
+    )
+    SELECT session_id AS "sessionId", driver, ran_by_t3 AS "ranByT3",
+      thread.project_id AS "projectId", NULLIF(TRIM(project.title), '') AS "projectTitle"
+    FROM sessions
+    LEFT JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = sessions.thread_id
+    LEFT JOIN projection_projects AS project ON project.project_id = thread.project_id
+    WHERE session_id IS NOT NULL
+    -- Threads can share a session. The one T3 Code ran, then the oldest, decides its project.
+    ORDER BY ran_by_t3 DESC, thread.created_at, sessions.thread_id
   `.pipe(
     readOnly,
     Effect.map((rows) => {
       const t3Sessions = new Set<string>();
       const t3ProviderSessions = new Map<UsageProviderKind, Set<string>>();
-      for (const { sessionId, driver } of rows) {
-        t3Sessions.add(sessionId);
+      const projects = new Map<string, UsageProject>();
+      const providerProjects = new Map<string, UsageProject>();
+      const providerKey = (provider: UsageProviderKind, id: string) => `${provider}\0${id}`;
+      for (const { sessionId, driver, ranByT3, projectId, projectTitle } of rows) {
         const reader = driver === null ? undefined : readersByDriver.get(driver);
         const recordedId = reader?.sessionIdOf?.(sessionId);
+        if (projectId !== null) {
+          const project = { id: projectId, title: projectTitle };
+          if (!projects.has(sessionId)) projects.set(sessionId, project);
+          if (reader !== undefined && recordedId !== undefined) {
+            const key = providerKey(reader.provider, recordedId);
+            if (!providerProjects.has(key)) providerProjects.set(key, project);
+          }
+        }
+        if (ranByT3 === 0) continue;
+        t3Sessions.add(sessionId);
         if (reader === undefined || recordedId === undefined) continue;
         const ids = t3ProviderSessions.get(reader.provider);
         if (ids === undefined) t3ProviderSessions.set(reader.provider, new Set([recordedId]));
         else ids.add(recordedId);
       }
-      return { t3Sessions, t3ProviderSessions };
+      return {
+        t3Sessions,
+        t3ProviderSessions,
+        projectOf: (provider: UsageProviderKind, sessionId: string) =>
+          projects.get(sessionId) ?? providerProjects.get(providerKey(provider, sessionId)),
+      };
     }),
     Effect.catchCause((cause) =>
       Effect.logWarning("Could not read which sessions T3 Code ran", cause).pipe(Effect.as({})),
@@ -1260,6 +1293,8 @@ export const make = Effect.gen(function* () {
       input.untilDay,
       input.resolution ?? "day",
       input.modelFilter ?? null,
+      // Summaries saved before projects existed lack them.
+      "projects",
       persistedSummarySettings(settings),
     ]);
 
@@ -2672,6 +2707,7 @@ export const make = Effect.gen(function* () {
       sinceDay: input.sinceDay,
       untilDay: input.untilDay,
       buckets: aggregated.buckets,
+      projects: aggregated.projects,
       sources,
       pricing: summaryPricing,
       scanDurationMs: Math.max(0, finishedAtMs - startedAtMs),

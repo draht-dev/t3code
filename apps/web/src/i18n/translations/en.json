@@ -1202,6 +1202,8 @@
   "503092fc40f40583": "Its installation is missing files.",
   "8f1d27e2eb919df2": ["Updating ", ["environment"], "…"],
   "08450a53b35a1bec": ["Updating ", ["count"], " environments…"],
+  "d1e4758bcad5cfd6": "Deleted project",
+  "908fa6d06ac58ee1": "Not linked to a project",
   "e47bff1f4fec4e62": ["Source control operation '", ["operation"], "' is unavailable."],
   "a901983e4e48c1a4": ["Source control action '", ["action"], "' failed during execution."],
   "bbf692be592c65d3": ["Source control action '", ["action"], "' failed during ", ["phase"], "."],

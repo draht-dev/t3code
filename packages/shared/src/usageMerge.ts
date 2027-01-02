@@ -1,7 +1,8 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   USAGE_MERGE_COMPATIBLE_SINCE,
   type UsageBucket,
+  type UsageProjectTotals,
   type UsageProviderKind,
   type UsageSource,
   type UsageSourceFingerprint,
@@ -38,8 +39,22 @@ export interface ModelTotals {
   readonly tokenShare: number;
 }
 
+/** One environment's project. Usage outside its projects is what these leave of the merged totals. */
+export interface ProjectTotals {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
+  readonly title: string | null;
+  readonly costUsd: number;
+  readonly totalTokens: number;
+  readonly records: number;
+  readonly unpricedRecords: number;
+  readonly sessions: number;
+}
+
 /** When every record lacks rates, costUsd is unknown and must not be displayed as a dollar figure. */
-export function isModelCostUnknown(model: ModelTotals): boolean {
+export function isModelCostUnknown(
+  model: Pick<ModelTotals, "records" | "unpricedRecords">,
+): boolean {
   return model.records > 0 && model.unpricedRecords >= model.records;
 }
 
@@ -141,6 +156,9 @@ export interface MergedUsage {
   readonly sessions: number;
   readonly providers: readonly ProviderTotals[];
   readonly models: readonly ModelTotals[];
+  /** Null when no server reports projects. */
+  readonly projects: readonly ProjectTotals[] | null;
+  readonly unpricedRecords: number;
   readonly daily: readonly DailyTotals[];
   readonly hourly: readonly HourlyTotals[];
   readonly costQuality: CostQuality;
@@ -294,6 +312,7 @@ function ownedContribution(
   sourceKey: (fingerprint: UsageSourceFingerprint) => string,
 ): {
   readonly buckets: readonly UsageBucket[];
+  readonly projects: readonly UsageProjectTotals[];
   readonly sessionsByProvider: ReadonlyMap<UsageProviderKind, number>;
 } {
   const ownedProviders = new Set<UsageProviderKind>();
@@ -316,14 +335,15 @@ function ownedContribution(
       );
     }
   }
+  const owned = ({ provider, sourcePath }: Pick<UsageBucket, "provider" | "sourcePath">) =>
+    sourcePath === undefined
+      ? ownedProviders.has(provider)
+      : ownedSources.has(`${provider}\u0000${sourcePath}`);
   return {
     buckets: environment.summary.buckets.filter(
-      (bucket) =>
-        supplementalBuckets.has(bucket) ||
-        (bucket.sourcePath === undefined
-          ? ownedProviders.has(bucket.provider)
-          : ownedSources.has(`${bucket.provider}\u0000${bucket.sourcePath}`)),
+      (bucket) => supplementalBuckets.has(bucket) || owned(bucket),
     ),
+    projects: (environment.summary.projects ?? []).filter(owned),
     sessionsByProvider,
   };
 }
@@ -430,6 +450,8 @@ const EMPTY_MERGED: MergedUsage = {
   sessions: 0,
   providers: [],
   models: [],
+  projects: null,
+  unpricedRecords: 0,
   daily: [],
   hourly: [],
   costQuality: {
@@ -513,6 +535,7 @@ export function mergeUsage(
       unpricedTokens: number;
     }
   >();
+  const projectAccumulator = new Map<string, ProjectTotals>();
   const dailyAccumulator = new Map<
     string,
     {
@@ -534,7 +557,7 @@ export function mergeUsage(
   const contributingEnvironments: EnvironmentId[] = [];
 
   for (const environment of current) {
-    const { buckets, sessionsByProvider } = ownedContribution(
+    const { buckets, projects, sessionsByProvider } = ownedContribution(
       environment,
       ownerScanByFingerprint,
       supplementalBucketsByEnvironment.get(environment.environmentId) ?? new Set(),
@@ -542,6 +565,21 @@ export function mergeUsage(
       sourceKey,
     );
     if (buckets.length > 0) contributingEnvironments.push(environment.environmentId);
+
+    for (const project of projects) {
+      const key = `${environment.environmentId}\u0000${project.projectId}`;
+      const known = projectAccumulator.get(key);
+      projectAccumulator.set(key, {
+        environmentId: environment.environmentId,
+        projectId: project.projectId,
+        title: project.title ?? known?.title ?? null,
+        costUsd: (known?.costUsd ?? 0) + project.costUsd,
+        totalTokens: (known?.totalTokens ?? 0) + project.totalTokens,
+        records: (known?.records ?? 0) + project.records,
+        unpricedRecords: (known?.unpricedRecords ?? 0) + project.unpricedRecords,
+        sessions: (known?.sessions ?? 0) + project.sessions,
+      });
+    }
 
     for (const [providerKind, providerSessions] of sessionsByProvider) {
       sessions += providerSessions;
@@ -713,6 +751,10 @@ export function mergeUsage(
     sessions,
     providers,
     models,
+    projects: current.some(({ summary }) => summary.projects !== undefined)
+      ? [...projectAccumulator.values()]
+      : null,
+    unpricedRecords,
     daily,
     hourly,
     costQuality: {

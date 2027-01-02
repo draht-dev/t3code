@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "@effect/vitest";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import {
   makeUsageDayFormatter,
@@ -257,11 +258,26 @@ it("counts a forked session's shared usage once, as T3 Code's when it ran either
     untilDay: "2026-08-31",
     rates,
     t3Sessions: new Set(["t3-fork"]),
+    projectOf: (_provider, sessionId) =>
+      sessionId === "t3-fork" ? { id: ProjectId.make("app"), title: "App" } : undefined,
   });
   aggregator.add(record({ sessionId: "original", dedupeKey: "shared" }));
   aggregator.add(record({ sessionId: "t3-fork", dedupeKey: "shared" }));
   aggregator.add(record({ sessionId: "elsewhere", dedupeKey: "own" }));
-  const [bucket] = aggregator.finish().buckets;
+  const { buckets, projects } = aggregator.finish();
+  const [bucket] = buckets;
   expect(bucket?.records).toBe(2);
   expect(bucket?.t3CostUsd).toBeCloseTo(bucket!.costUsd / 2);
+  expect(projects).toEqual([
+    {
+      projectId: "app",
+      title: "App",
+      provider: "claude",
+      costUsd: expect.closeTo(bucket!.costUsd / 2),
+      totalTokens: 1160,
+      records: 1,
+      unpricedRecords: 0,
+      sessions: 1,
+    },
+  ]);
 });
