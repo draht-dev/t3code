@@ -100,7 +100,7 @@ catalog:
   undici: 8.12.4
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
-  ws: 8.22.0
+  ws: 8.23.4
   yaml: ^2.9.0
   # Markdown pipeline: the server counts find matches with the same parser the
   # web renders with, so both must resolve to one version.
@@ -167,6 +167,8 @@ overrides:
   electron-updater: 6.8.9
   "@opencode-ai/sdk": 1.15.13
   expo-modules-core: 58.1.0
+  # @opencode-ai/sdk pins 7.0.6 exactly; 7.1.1 fixes Windows command injection (GHSA-w3gc-668g-rf8f).
+  "cross-spawn@7": 7.1.2
   # Keep jsdom's optional peer consistent so Vite+ has one test-runner instance.
   "@exodus/bytes>@noble/hashes": "1.8.0"
   # Earlier React Navigation declarations create a circular type alias in TypeScript 7.
@@ -398,7 +400,7 @@ patchedDependencies:
   prosemirror-view@1.42.3: patches/prosemirror-view@1.42.3.patch
   # Small compressed messages skip libuv's thread pool, so slow file reads no longer hold up
   # pings and other short RPC messages.
-  ws@8.22.0: patches/ws@8.22.0.patch
+  ws@8.23.4: patches/ws@8.23.4.patch
   # A hover trigger whose `render` switches element (a disabled button in a span, a row that becomes a
   # button) moves its native hover listeners to the new node; its tooltip never opened again before.
   "@base-ui/react@1.9.0": patches/@base-ui__react@1.9.0.patch
