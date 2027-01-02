@@ -1,22 +1,21 @@
 diff --git a/lib/permessage-deflate.js b/lib/permessage-deflate.js
-index c51d8f5..525c44d 100644
 --- a/lib/permessage-deflate.js
 +++ b/lib/permessage-deflate.js
-@@ -14,6 +14,13 @@ const kCallback = Symbol('callback');
- const kBuffers = Symbol('buffers');
- const kError = Symbol('error');
+@@ -15,6 +15,13 @@
+ const windowBitsRegex = /^(?:[89]|1[0-5])$/;
  
-+//
+ //
 +// Async zlib runs on the libuv thread pool, so it waits whenever file system
 +// calls occupy every thread. Data up to this size skips the pool: running zlib
 +// on it takes microseconds.
 +//
 +const SYNC_MAX_BYTES = 1024;
 +
- //
++//
  // We limit zlib concurrency, which prevents severe memory fragmentation
  // as documented in https://github.com/nodejs/node/issues/8871#issuecomment-250915913
-@@ -305,6 +312,11 @@ class PerMessageDeflate {
+ // and https://github.com/websockets/ws/issues/1202
+@@ -323,6 +330,11 @@
     * @public
     */
    decompress(data, fin, callback) {
@@ -28,7 +27,7 @@ index c51d8f5..525c44d 100644
      zlibLimiter.add((done) => {
        this._decompress(data, fin, (err, result) => {
          done();
-@@ -322,6 +334,11 @@ class PerMessageDeflate {
+@@ -340,6 +352,11 @@
     * @public
     */
    compress(data, fin, callback) {
@@ -40,7 +39,7 @@ index c51d8f5..525c44d 100644
      zlibLimiter.add((done) => {
        this._compress(data, fin, (err, result) => {
          done();
-@@ -361,6 +378,26 @@ class PerMessageDeflate {
+@@ -379,6 +396,31 @@
  
      this._inflate[kCallback] = callback;
  
@@ -60,14 +59,19 @@ index c51d8f5..525c44d 100644
 +        this._inflate.reset();
 +      }
 +
-+      process.nextTick(callback, null, result.data);
++      // As below, a non final fragment must not retain a buffer pool.
++      process.nextTick(
++        callback,
++        null,
++        fin ? result.data : bufferUtil.concatSlow([result.data])
++      );
 +      return;
 +    }
 +
      this._inflate.write(data);
      if (fin) this._inflate.write(TRAILER);
  
-@@ -424,6 +461,19 @@ class PerMessageDeflate {
+@@ -451,6 +493,19 @@
        this._deflate.on('data', deflateOnData);
      }
  
@@ -87,11 +91,10 @@ index c51d8f5..525c44d 100644
      this._deflate[kCallback] = callback;
  
      this._deflate.write(data);
-@@ -464,6 +514,60 @@ class PerMessageDeflate {
- 
+@@ -492,6 +547,60 @@
  module.exports = PerMessageDeflate;
  
-+/**
+ /**
 + * Checks whether data is processed on the calling thread. Empty data is not, as
 + * zlib may produce no output for it.
 + *
@@ -145,6 +148,7 @@ index c51d8f5..525c44d 100644
 +  return { data: Buffer.concat(chunks, totalLength), ended: availIn > 0 };
 +}
 +
- /**
++/**
   * The listener of the `zlib.DeflateRaw` stream `'data'` event.
   *
+  * @param {Buffer} chunk A chunk of data
